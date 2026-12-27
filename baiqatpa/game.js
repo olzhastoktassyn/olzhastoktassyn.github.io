@@ -226,11 +226,11 @@ function hud() { const st = S.role === 'student'; $('hLives').textContent = st ?
 // жарықдиодты жүгірме жол, колледж кіреберісіндегідей
 class Led {
   constructor(id) { this.c = $(id); this.o = document.createElement('canvas'); this.x = 0; this.set(TICKER.join('   •   ')); }
-  set(t, once) { this.txt = t; this.once = once; const g = this.o.getContext('2d', { willReadFrequently: true }); this.o.height = 12; g.font = '700 11px "Golos Text",Verdana,sans-serif'; this.o.width = Math.ceil(g.measureText(t).width) + 2; g.font = '700 11px "Golos Text",Verdana,sans-serif'; g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, 1, 6.5); this.d = g.getImageData(0, 0, this.o.width, 12).data; this.x = once ? 0 : -20; this.hold = once ? 1.6 : 0; }
+  set(t, once) { this.txt = t; this.once = once; const g = this.o.getContext('2d', { willReadFrequently: true }); this.o.height = 12; g.font = '400 11px Arial,"Helvetica Neue",Roboto,sans-serif'; g.letterSpacing = '1px'; this.o.width = Math.ceil(g.measureText(t).width) + 2; g.font = '400 11px Arial,"Helvetica Neue",Roboto,sans-serif'; g.letterSpacing = '1px'; g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, 1, 6.5); this.d = g.getImageData(0, 0, this.o.width, 12).data; this.x = once ? 0 : -20; this.hold = once ? 1.6 : 0; }
   draw(dt) {
     const r = this.c.getBoundingClientRect(); if (!r.width) return; const q = Math.min(2, devicePixelRatio), W = Math.round(r.width * q), H = Math.round(r.height * q); if (this.c.width !== W) { this.c.width = W; this.c.height = H; } const g = this.c.getContext('2d'), s = H / 14, cols = Math.floor(W / s), w = this.o.width; g.fillStyle = '#10160f'; g.fillRect(0, 0, W, H); if (this.hold > 0) this.hold -= dt; else if (!this.once || w > cols) this.x += dt * 34; if (this.x > w + 6) { if (this.once) this.set(TICKER.join('   •   ')); else this.x = -cols; }
     if (this.once && w <= cols) { this.age = (this.age || 0) + dt; if (this.age > 4.5) { this.age = 0; this.set(TICKER.join('   •   ')); return; } } const off = this.once && w <= cols ? -Math.floor((cols - w) / 2) : Math.floor(this.x); g.fillStyle = '#7dff72';
-    for (let i = 0; i < cols; i++) { const x = i + off; if (x < 0 || x >= w) continue; for (let y = 0; y < 12; y++) if (this.d[(y * w + x) * 4 + 3] > 105) g.fillRect(i * s, (y + 1) * s, s * .82, s * .82); }
+    for (let i = 0; i < cols; i++) { const x = i + off; if (x < 0 || x >= w) continue; for (let y = 0; y < 12; y++) if (this.d[(y * w + x) * 4 + 3] > 95) g.fillRect(i * s, (y + 1) * s, s * .82, s * .82); }
   }
 }
 const led1 = new Led('led1'), led2 = new Led('led2'); let ledT = 0; const say = t => { led2.age = 0; led2.set(t, true); };

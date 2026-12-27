@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#17756f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317756f'/><path d='M4 16q12-14 24 0q-12 14-24 0z' fill='%23fff'/><circle cx='16' cy='16' r='5' fill='%23202a35'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--teal:#17756f;--teal-d:#0e4f4b;--brick:#ead9bb;--paper:#fbf5e9;--ink:#202a35;--mute:#5f6670;--led:#7dff72;--red:#c5362b;--sun:#ffc23d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -22,7 +22,7 @@ button{cursor:pointer;border:0}
 .screen{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
 .card{width:100%;max-width:430px;max-height:100%;overflow:auto;background:var(--paper);border-radius:14px;box-shadow:0 12px 40px #0e2c3a59;touch-action:pan-y}
 .sign{background:var(--teal);color:#fff;padding:14px 18px 12px}
-.sign h1{font:900 34px/1 Unbounded,sans-serif;margin:0 0 4px;text-shadow:0 2px 0 var(--teal-d),0 3px 0 var(--teal-d)}
+.sign h1{font:900 34px/1 "Golos Text",sans-serif;margin:0 0 4px;text-shadow:0 2px 0 var(--teal-d),0 3px 0 var(--teal-d)}
 .sign p{margin:0;font-size:15px}
 .body{padding:14px 18px 18px;display:grid;gap:12px}
 .card .led{border-radius:0}
@@ -52,7 +52,7 @@ input:focus{border-color:var(--teal);outline:0}
 .list small{color:var(--mute);margin-left:6px}
 .list .me{background:#fff0c9}
 .list .empty{display:block;color:var(--mute);border:0;padding:20px 0}
-.big{font:900 46px/1 Unbounded,sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
+.big{font:900 46px/1 "Golos Text",sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
 #hud{position:fixed;inset:0;pointer-events:none}
 .top{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 10px 0;display:grid;gap:6px;max-width:640px;margin:0 auto}
 .bar{display:flex;gap:6px;align-items:center;font-weight:800;font-variant-numeric:tabular-nums}
@@ -70,7 +70,7 @@ input:focus{border-color:var(--teal);outline:0}
 #stam{height:6px;border-radius:3px;background:#ffffff80;overflow:hidden}
 #stam i{display:block;height:100%;width:100%;background:var(--teal);transform-origin:left}
 #flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 20px var(--red);opacity:0}
-#msg{position:absolute;left:14px;right:14px;top:34%;text-align:center;font:900 26px/1.2 Unbounded,sans-serif;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 14px #000a}
+#msg{position:absolute;left:14px;right:14px;top:34%;text-align:center;font:900 26px/1.2 "Golos Text",sans-serif;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 14px #000a}
 #msg small{display:block;font:600 17px/1.35 "Golos Text",sans-serif;margin-top:8px}
 @media (min-width:820px){.screen{justify-content:flex-start;align-items:center;padding-left:5vw}.sign h1{font-size:40px}}
 @media (max-height:640px){.sign h1{font-size:26px}.body{gap:9px;padding-top:10px}}
@@ -145,6 +145,6 @@ input:focus{border-color:var(--teal);outline:0}
     </div>
   </div>
 </div>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=2"></script>
 </body>
 </html>
