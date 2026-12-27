@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Байқатпа! JIHC ойыны</title>
+<meta name="description" content="JIHC колледжінен ұсталмай шығып көр. Рейтингте тобыңды бірінші орынға шығар.">
+<meta name="theme-color" content="#17756f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317756f'/><path d='M4 16q12-14 24 0q-12 14-24 0z' fill='%23fff'/><circle cx='16' cy='16' r='5' fill='%23202a35'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#17756f;--teal-d:#0e4f4b;--brick:#ead9bb;--paper:#fbf5e9;--ink:#202a35;--mute:#5f6670;--led:#7dff72;--red:#c5362b;--sun:#ffc23d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe0e6;color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.led{display:block;width:100%;height:30px;background:#10160f;border-radius:4px}
+.screen{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.card{width:100%;max-width:430px;max-height:100%;overflow:auto;background:var(--paper);border-radius:14px;box-shadow:0 12px 40px #0e2c3a59;touch-action:pan-y}
+.sign{background:var(--teal);color:#fff;padding:14px 18px 12px}
+.sign h1{font:900 34px/1 Unbounded,sans-serif;margin:0 0 4px;text-shadow:0 2px 0 var(--teal-d),0 3px 0 var(--teal-d)}
+.sign p{margin:0;font-size:15px}
+.body{padding:14px 18px 18px;display:grid;gap:12px}
+.card .led{border-radius:0}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{background:#fff;border:2px solid #dccfb4;border-radius:10px;padding:10px 12px;text-align:left}
+.role b{display:block;font-weight:800;font-size:16px}
+.role span{font-size:13px;line-height:1.3;color:var(--mute);display:block}
+.role[aria-checked=true]{border-color:var(--teal);background:#e4f2ef}
+.fields{display:grid;grid-template-columns:110px 1fr;gap:10px}
+label{font-size:14px;font-weight:600;display:grid;gap:4px}
+input{width:100%;height:46px;border:2px solid #dccfb4;border-radius:10px;background:#fff;padding:0 12px;font-size:17px;-webkit-user-select:text;user-select:text}
+input:focus{border-color:var(--teal);outline:0}
+.err{color:var(--red);font-weight:600;font-size:14px;margin:0}
+.note{color:var(--mute);font-size:13px;margin:0}
+.btn{min-height:50px;border-radius:10px;font-weight:800;font-size:17px;padding:0 16px}
+.go{background:var(--teal);color:#fff;box-shadow:0 4px 0 var(--teal-d)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--teal-d)}
+.alt{background:#efe3ca}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tabs button{min-height:44px;border-radius:8px;background:#efe3ca;font-weight:600;font-size:14px;padding:4px}
+.tabs button[aria-pressed=true]{background:var(--teal);color:#fff}
+.list{margin:0;padding:0;list-style:none;min-height:150px}
+.list li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:baseline;padding:8px 2px;border-bottom:1px solid #e6dac0}
+.list .p{font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums}
+.list .s{font-weight:800;font-variant-numeric:tabular-nums}
+.list small{color:var(--mute);margin-left:6px}
+.list .me{background:#fff0c9}
+.list .empty{display:block;color:var(--mute);border:0;padding:20px 0}
+.big{font:900 46px/1 Unbounded,sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 10px 0;display:grid;gap:6px;max-width:640px;margin:0 auto}
+.bar{display:flex;gap:6px;align-items:center;font-weight:800;font-variant-numeric:tabular-nums}
+.chip{background:#fbf5e9ee;border-radius:8px;height:38px;padding:0 11px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.low{background:var(--red);color:#fff}
+.sp{flex:1}
+.ib{pointer-events:auto;background:#fbf5e9ee;border-radius:8px;width:44px;height:38px;font-weight:800;font-size:16px;display:grid;place-items:center;padding:0}
+#map{position:absolute;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 84px);border-radius:8px;opacity:.92;width:126px;height:84px}
+#stick{position:absolute;width:120px;height:120px;border-radius:50%;background:#ffffff40;border:2px solid #ffffffb0;transform:translate(-50%,-50%);left:86px;bottom:0;top:auto}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff;box-shadow:0 3px 10px #0003}
+#act{pointer-events:auto;position:absolute;right:20px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 18px));width:96px;height:96px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:15px;box-shadow:0 5px 0 var(--teal-d);padding:0;touch-action:none}
+#act:active,#act.on{transform:translateY(4px);box-shadow:0 1px 0 var(--teal-d)}
+#catch{pointer-events:auto;position:absolute;right:124px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 18px));width:96px;height:96px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:800;font-size:15px;box-shadow:0 5px 0 #b98412;padding:0;touch-action:none}
+#catch:disabled{opacity:.5}
+#stam{height:6px;border-radius:3px;background:#ffffff80;overflow:hidden}
+#stam i{display:block;height:100%;width:100%;background:var(--teal);transform-origin:left}
+#flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 20px var(--red);opacity:0}
+#msg{position:absolute;left:14px;right:14px;top:34%;text-align:center;font:900 26px/1.2 Unbounded,sans-serif;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 14px #000a}
+#msg small{display:block;font:600 17px/1.35 "Golos Text",sans-serif;margin-top:8px}
+@media (min-width:820px){.screen{justify-content:flex-start;align-items:center;padding-left:5vw}.sign h1{font-size:40px}}
+@media (max-height:640px){.sign h1{font-size:26px}.body{gap:9px;padding-top:10px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Ойын алаңы"></canvas>
+<div id="flash"></div>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="bar">
+      <div class="chip" id="hLives"></div>
+      <div class="chip" id="hTime"></div>
+      <div class="chip" id="hScore"></div>
+      <div class="sp"></div>
+      <button class="ib" id="snd" aria-label="Дыбыс">♪</button>
+      <button class="ib" id="quit" aria-label="Мәзірге шығу">✕</button>
+    </div>
+    <canvas class="led" id="led2"></canvas>
+    <div id="stam"><i></i></div>
+  </div>
+  <canvas id="map" width="252" height="168"></canvas>
+  <div id="msg" hidden></div>
+  <div id="stick"><div id="knob"></div></div>
+  <button id="catch" hidden disabled>Тоқтату</button>
+  <button id="act">Жүгіру</button>
+</div>
+
+<div class="screen" id="menu">
+  <form class="card" id="form" novalidate autocomplete="off">
+    <div class="sign"><h1>Байқатпа!</h1><p>JIHC колледжінен ұсталмай шығып көр</p></div>
+    <canvas class="led" id="led1"></canvas>
+    <div class="body">
+      <div class="roles" role="radiogroup" aria-label="Рөл">
+        <button type="button" class="role" role="radio" data-role="student" aria-checked="true"><b>Студент</b><span>Сабақтан қашып, аялдамаға жет</span></button>
+        <button type="button" class="role" role="radio" data-role="teacher" aria-checked="false"><b>Мұғалім</b><span>Тәртіп бұзғандарды 90 секундта тап</span></button>
+      </div>
+      <div class="fields">
+        <label id="lg">Тобың<input id="grp" maxlength="10" placeholder="2D-2" autocapitalize="characters" spellcheck="false"></label>
+        <label>Атың<input id="nm" maxlength="20" placeholder="Аты жеткілікті" spellcheck="false"></label>
+      </div>
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="btn go" type="submit">Ойнау</button>
+      <button class="btn alt" type="button" id="openBoard">Рейтинг</button>
+      <p class="note">Атың мен тобың ашық рейтингте көрінеді. Бета нұсқа.</p>
+    </div>
+  </form>
+</div>
+
+<div class="screen" id="over" hidden>
+  <div class="card">
+    <div class="sign"><h1 id="oT"></h1><p id="oS"></p></div>
+    <div class="body">
+      <div><div class="big" id="oScore"></div><p class="note" id="oRank" style="font-size:15px;margin-top:8px"></p></div>
+      <button class="btn go" id="again">Қайта ойнау</button>
+      <div class="row"><button class="btn alt" id="oBoard">Рейтинг</button><button class="btn alt" id="share">Бөлісу</button></div>
+      <button class="btn alt" id="toMenu">Мәзір</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="board" hidden>
+  <div class="card">
+    <div class="sign"><h1 style="font-size:26px">Рейтинг</h1></div>
+    <div class="body">
+      <div class="row" id="bRole"><button class="btn alt" data-r="student">Студенттер</button><button class="btn alt" data-r="teacher">Мұғалімдер</button></div>
+      <div class="tabs" id="bTabs"><button data-t="today">Бүгін</button><button data-t="all">Барлық уақыт</button><button data-t="groups">Топтар</button></div>
+      <ol class="list" id="bList"></ol>
+      <button class="btn go" id="bClose">Жабу</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
