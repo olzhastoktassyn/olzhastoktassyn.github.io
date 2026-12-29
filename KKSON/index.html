@@ -163,4 +163,20 @@ else if(b.id=='cp')(navigator.clipboard?.writeText(location.href)||Promise.rejec
 addEventListener('hashchange',go);
 $('#fl').open=innerWidth>820;draw();go();
 }</script>
+<!-- GoatCounter: беттің ашылуы + таңдалған бөлім (#D089, #kbtu, #material) жеке оқиға болып саналады. Өзіңді санамау: беттің соңына #toggle-goatcounter қос. -->
+<script>{
+const p=location.pathname.replace(/index\.html$/,'');
+window.goatcounter={path:p,title:'КОКСНВО журналдары: IT'};
+let last='',tm;
+const sent=()=>{const h=location.hash.slice(1);if(h===last||h==='toggle-goatcounter')return;last=h;const g=window.goatcounter;
+if(!h||!g.url||g.filter())return;
+let n='';try{n=[...document.querySelectorAll('option')].find(o=>o.value===h)?.textContent||''}catch{}
+const u=g.url({path:(p.replace(/\//g,'')||'profil')+' #'+h,title:n||document.title,referrer:'',event:true});
+if(u)navigator.sendBeacon(u.replace(/&q=[^&]*/,''))};
+const later=()=>{clearTimeout(tm);tm=setTimeout(sent,1000)};
+const ps=history.pushState;history.pushState=function(){const r=ps.apply(this,arguments);later();return r};
+addEventListener('hashchange',later);addEventListener('popstate',later);
+window.gcReady=later;
+}</script>
+<script data-goatcounter="https://olzhastoktassyn.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="gcReady()"></script>
 </body></html>
