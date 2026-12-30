@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { API, KEY, STAFF, TICKER } from './config.js?v=3';
-import { build, walls, bushes, doors, gate, KPP, stairs, F2, starts, seats, GOAL, B, SKY, winter, ray, collide, path, blocked, label } from './world.js?v=4';
+import { API, KEY, STAFF, TICKER } from './config.js?v=5';
+import { build, walls, bushes, doors, gate, KPP, stairs, cams, F2, starts, seats, GOAL, B, SKY, winter, ray, collide, path, blocked, label } from './world.js?v=5';
 
 const $ = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -59,21 +59,21 @@ let snow; if (winter) { const n = 500, a = new Float32Array(n * 3); for (let i =
 /* ---------- курстар: қиындық ---------- */
 const COURSE = [
   { n: '1-курс', nick: 'Перваш', k: 1, walk: 1.9, run: 4.6, range: 8, fov: 1, notice: .85, time: 90, door: [13, 18], warn: 1.25, map: 99, hear: 0, look: 2.4, away: 3.2, kid: 4.1, spot: 1 },
-  { n: '2-курс', nick: 'Втораш', k: 1.5, walk: 2.2, run: 5.2, range: 9.5, fov: 1.12, notice: .68, time: 75, door: [8, 13], warn: 1, map: 15, hear: 4.5, look: 2.8, away: 2.7, kid: 4.7, spot: .75 },
-  { n: '3-курс', nick: 'Третьяш', k: 2, walk: 2.5, run: 5.3, range: 10, fov: 1.2, notice: .56, time: 65, door: [5, 9], warn: .8, map: 0, hear: 7, look: 3.1, away: 2.3, kid: 5.2, spot: .5 },
+  { n: '2-курс', nick: 'Втораш', k: 1.5, walk: 2.2, run: 4.75, range: 8.4, fov: 1.05, notice: .85, time: 75, door: [8, 13], warn: 1, map: 15, hear: 4.5, look: 2.8, away: 2.7, kid: 4.7, spot: .75 },
+  { n: '3-курс', nick: 'Третьяш', k: 2, walk: 2.5, run: 5, range: 8.8, fov: 1.1, notice: .74, time: 65, door: [7, 11], warn: .9, map: 0, hear: 5.5, look: 2.8, away: 2.7, kid: 5.2, spot: .5 },
 ];
 const DAYS = ['Дүйсенбі', 'Сейсенбі', 'Сәрсенбі', 'Бейсенбі', 'Жұма'];
 const floorOf = p => p.x > 60 ? 1 : 0, onF2 = a => a.map(([x, z]) => [x + F2, z]);
 
 /* ---------- мұғалімдер ---------- */
 const PATROL = {
-  hall1: [[-12.8, 0], [11, 0], [12, 6.5], [15, 0], [31, 0], [11, 0]], hall1b: [[31, .8], [20.5, 0], [20.5, -4], [20.5, 0], [12, -6], [12, 0]],
-  hall2: onF2([[-12.6, 0], [1, 0], [12, 0], [12, 3.4], [12, 0], [31, 0]]), hall2b: onF2([[30, .8], [14, .8], [8, -3], [-9, .8], [8, -3]]),
-  back: [[33, -13], [12, -11.5], [-13, -15.5], [-17, -12], [-17, 8], [-17, -12]], front: [[-28, 13], [-12, 12], [2, 12], [11, 12.5], [2, 12], [-12, 12]],
-  front2: [[36, 14], [24, 12.6], [12, 15], [12, 10.4], [24, 12.6]], bldgB: [[-34, -18.6], [-16, -18.4], [-9, -18.4], [-20.4, -17]],
+  hall1: [[-22.4, 0], [12, 0], [12, 7], [12, 0], [32, 0], [12, 0]], hall1b: [[32, .7], [22, 0], [10, -.6], [10, -8], [14, -8], [14, -.6]],
+  hall2: onF2([[-7.6, 0], [12, .2], [32, 0], [12, .2]]), hall2b: onF2([[32, .7], [12, .2], [-7.6, .4], [-12, 0], [-10.6, 4], [-12, 0]]),
+  back: [[33, -13.4], [12, -11.6], [-20, -14.6], [-27, -12], [-27, 8], [-27, -12]], front: [[-30, 12.6], [-14, 12.6], [2, 13.2], [6, 14.8], [2, 13.2], [-14, 12.6]],
+  front2: [[35, 14], [24, 13.6], [17.4, 13.8], [12, 15.4], [17.4, 13.8], [24, 13.6]], bldgB: [[-34, -18.4], [-16, -18.3], [1, -18.3], [-16, -16]],
 };
 // [кейіпкер, маршрут, қай курстан, қай күннен]
-const ROSTER = [['zavuch', 'hall1', 0, 0], ['duty', 'hall2', 0, 0], ['director', 'back', 0, 0], ['duty', 'front', 0, 2], ['duty', 'front', 1, 0], ['duty', 'bldgB', 1, 1], ['duty', 'hall2b', 1, 2], ['duty', 'front2', 2, 0], ['duty', 'hall1b', 2, 2], ['duty', 'hall2b', 2, 1], ['duty', 'bldgB', 2, 1]];
+const ROSTER = [['zavuch', 'hall1', 0, 0], ['duty', 'hall2', 0, 0], ['director', 'back', 0, 0], ['duty', 'front', 0, 2], ['duty', 'front', 1, 1], ['duty', 'bldgB', 1, 2], ['duty', 'hall2b', 1, 3], ['duty', 'front', 2, 0], ['duty', 'front2', 2, 1], ['duty', 'hall1b', 2, 3], ['duty', 'hall2b', 2, 2], ['duty', 'bldgB', 2, 2]];
 const RAYS = 26;
 class Guard {
   constructor(kind, route, opt = {}) {
@@ -100,8 +100,9 @@ class Guard {
       if (this.re <= 0 && this.lost < 1.8 && near) { this.go(pl); this.re = .3; }
       if (this.lost > 2.8 || S.hidden && this.lost > .5 && d > 1.6 || !near && this.lost > .4) { this.st = 'look'; this.wait = 1.8; this.see = .3; this.path = []; }
       v = this.run; if (d < .8 && S.safe <= 0) return caught(this);
-    } else if (this.st === 'look') { this.wait -= dt; this.a += Math.sin(this.wait * 4) * dt * 2.2; if (this.wait <= 0) { this.st = 'walk'; this.go(this.route[this.i]); } }
-    else if (this.fixed) { if (this.path.length) v = this.walk; else if (dist(this.p, this.route[0]) > .6) this.go(this.route[0]); else { const q = this.t % (C.look + C.away); S.kLook = q < C.look; this.a = turn(this.a, S.kLook ? this.fixed[0] + Math.sin(this.t * 2) * .12 : this.fixed[1], dt * 5); } }
+    } else if (this.st === 'check') { v = this.walk * 1.7; if (!this.path.length) { this.st = 'look'; this.wait = 2.4; } }
+    else if (this.st === 'look') { this.wait -= dt; this.a += Math.sin(this.wait * 4) * dt * 2.2; if (this.wait <= 0) { this.st = 'walk'; this.go(this.route[this.i]); } }
+    else if (this.fixed) { if (this.path.length) v = this.walk; else if (dist(this.p, this.route[0]) > .6) this.go(this.route[0]); else { const q = this.t % (C.look + C.away); S.kLook = q < C.look || S.kAlert > 0; this.a = turn(this.a, S.kLook ? this.fixed[0] + Math.sin(this.t * 2) * .12 : this.fixed[1], dt * 5); } }
     else if (this.wait > 0) { this.wait -= dt; this.a += Math.sin(this.wait * 2.2) * dt * 1.3; if (this.wait <= 0) { this.i = (this.i + 1) % this.route.length; this.go(this.route[this.i]); } }
     else { v = this.walk; if (!this.path.length) this.wait = rnd(.4, 1.2); if (this.see > .35) { v = 0; this.a = turn(this.a, ang, dt * 5); } }
     if (v && this.path.length) follow(this, v, dt, this.st === 'chase' ? 10 : 5); else v = 0;
@@ -118,37 +119,55 @@ class Guard {
 function tag(t) { const c = document.createElement('canvas'); c.width = 384; c.height = 72; const g = c.getContext('2d'); g.font = '700 36px "Golos Text",sans-serif'; const w = Math.min(380, g.measureText(t).width + 36); g.fillStyle = '#202a35e0'; g.beginPath(); g.roundRect(192 - w / 2, 6, w, 58, 12); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 192, 37); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, depthTest: false })); s.scale.set(3.2, .6, 1); s.renderOrder = 5; return s; }
 function follow(e, v, dt, k) { let left = v * dt; while (left > 0 && e.path.length) { const t = e.path[0], dx = t.x - e.p.x, dz = t.z - e.p.z, d = Math.hypot(dx, dz); if (d > .02) e.a = turn(e.a, Math.atan2(dx, dz), dt * k); if (d <= left) { e.p.x = t.x; e.p.z = t.z; e.path.shift(); left -= d; } else { e.p.x += dx / d * left; e.p.z += dz / d * left; left = 0; } } }
 
+// бейнебақылау камералары: көк сәулеге түссең, жақын мұғалім тексеруге келеді
+class Cam {
+  constructor(o) { this.o = o; this.f = floorOf(o); this.t = rnd(0, 6); this.see = 0; this.cool = 0; this.range = 7 + S.course; this.fov = .62; this.p = o;
+    const g = new THREE.BufferGeometry(), idx = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((RAYS + 2) * 3), 3)); for (let i = 0; i < RAYS; i++) idx.push(0, i + 2, i + 1); g.setIndex(idx);
+    this.cone = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x2f7dff, transparent: true, opacity: .34, depthWrite: false, side: 2 })); this.cone.frustumCulled = false; this.cone.renderOrder = 2;
+    this.b = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(.26, .24, .55), M(0xf4f6f8)), l = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), M(0x15181c)); l.position.z = .3; this.b.add(m, l); this.b.position.set(o.x, 1.95, o.z); scene.add(this.cone, this.b); }
+  step(dt) {
+    const near = this.f === floorOf(S.p); this.cone.visible = this.b.visible = near; if (!near) return; this.t += dt; this.cool -= dt; this.a = this.o.a + Math.sin(this.t * .8) * this.o.sw; this.b.rotation.y = this.a;
+    const dx = S.p.x - this.o.x, dz = S.p.z - this.o.z, d = Math.hypot(dx, dz), on = d < this.range && Math.abs(Math.atan2(Math.sin(Math.atan2(dx, dz) - this.a), Math.cos(Math.atan2(dx, dz) - this.a))) < this.fov / 2 && !S.hidden && S.safe <= 0 && ray(this.o.x, this.o.z, dx, dz) >= 1;
+    this.see = clamp(this.see + (on ? dt / .55 : -dt), 0, 1);
+    if (this.see >= 1 && this.cool <= 0) { this.cool = 7; this.see = 0; if (S.stealth === 2) S.stealth = 1; S.kAlert = 6; const g = guards.filter(g => g.f === this.f && !g.fixed && (g.st === 'walk' || g.st === 'look')).sort((a, b) => dist(a.p, S.p) - dist(b.p, S.p))[0]; if (g) { g.st = 'check'; g.go(S.p); } sfx('cam'); stick('bad', 'Камера байқады!', g ? `${g.o.name} тексеруге келе жатыр` : 'Күзетші сақтанып отыр', '!', 1500); hud(); }
+    this.cone.material.color.setHex(this.cool > 5.5 || this.see > .1 ? 0xff5a2a : 0x2f7dff); fan(this.cone, this.o, this.a, this.fov, this.range);
+  }
+  kill() { scene.remove(this.cone, this.b); this.cone.geometry.dispose(); }
+}
+let eyes = [];
+function fan(mesh, p, a0, f, range) { const pa = mesh.geometry.attributes.position; pa.setXYZ(0, p.x, .09, p.z); for (let i = 0; i <= RAYS; i++) { const a = a0 - f / 2 + f * i / RAYS, dx = Math.sin(a) * range, dz = Math.cos(a) * range, t = ray(p.x, p.z, dx, dz); pa.setXYZ(i + 1, p.x + dx * t, .09, p.z + dz * t); } pa.needsUpdate = true; }
+
 // жабық кабинет: есік қызарады, сосын ішінен мұғалім шығады
 const bang = tag('Есік ашылып жатыр!'); bang.visible = false; bang.scale.set(5.2, .98, 1); scene.add(bang);
 const paint = (d, c) => { bang.visible = !!c; bang.position.set(d.x, 2.2, d.z > 0 ? 3.4 : -3); d.parts.forEach((m, i) => { m.material.color.setHex(c ?? d.base[i]); m.material.emissive.setHex(c ? 0x7a1208 : 0); }); };
 function doorStep(dt) {
   if (S.warn) {
     S.warn.t -= dt; const d = S.warn.d; paint(d, Math.floor(S.warn.t * 9) % 2 ? 0xff4a30 : 0xffc23d);
-    if (S.warn.t <= 0) { paint(d); S.warn = null; const s = d.f * F2, l = Math.max(s - 12.8, d.x - 6), q = Math.min(s + 31.5, d.x + 6), z = d.z > 0 ? .9 : -.9, g = new Guard(d.who, [[d.x, d.z], [Math.random() < .5 ? l : q, z], [d.x, d.z]], { life: 10, a: d.a, door: d }); guards.push(g); sfx('door'); }
+    if (S.warn.t <= 0) { paint(d); S.warn = null; const s = d.f * F2, l = Math.max(s + (d.f ? -7.6 : -22.4), d.x - 6), q = Math.min(s + 32, d.x + 6), z = d.z > 0 ? .9 : -.9, g = new Guard(d.who, [[d.x, d.z], [Math.random() < .5 ? l : q, z], [d.x, d.z]], { life: 10, a: d.a, door: d }); guards.push(g); sfx('door'); }
   } else if ((S.nextDoor -= dt) <= 0) {
     S.nextDoor = rnd(...S.C.door); const f = floorOf(S.p); const c = doors.filter(d => d.f === f && dist(d, S.p) < 7.5 && dist(d, S.p) > 2.6 && !guards.some(g => g.door === d));
-    if (c.length && Math.abs(S.p.x - f * F2 - 11) < 25 && Math.abs(S.p.z) < 9) { S.warn = { d: pick(c), t: S.C.warn }; sfx('creak'); } else S.nextDoor = 2;
+    if (c.length && Math.abs(S.p.x - f * F2 - 5) < 29 && Math.abs(S.p.z) < 9) { S.warn = { d: pick(c), t: S.C.warn }; sfx('creak'); } else S.nextDoor = 2;
   }
   for (let i = guards.length; i--;) { const g = guards[i]; if (g.life < 0 && g.st === 'walk' && dist(g.p, g.route[0]) < 1 || g.life < -14 && g.st !== 'chase') { g.kill(); guards.splice(i, 1); } }
 }
 
 /* ---------- заттар ---------- */
-const SPOTS = [[15.4, -3.4], [19, -3.2], [24.6, -7.6], [28.6, -3.4], [35, -7.8], [12, -6.5], [-5.2, -3.4], [-12.6, -3.4], [31, .8], [-6, 0], [9, 7], [16, 3], [4.8, 3.5], [-2.6, 3.4], [-13, -11], [10, -15.5], [27, -16], [-17, 0], [-32, 1], [-25, 6], [-41, -5], [-8, 14], [4, 15], [19, 13.8], [27, 17], [-22, 13], [-34, 20], [-34.6, -23], [-24, -28], [-12, -22], [-21, -22]];
-const SPOTS2 = onF2([[-12.6, -3.4], [4.8, 3.5], [-2.6, 3.4], [-12.4, 3.5], [14, -3.4], [23, -3.4], [27, -7.8], [17, 3], [7.4, 2.9], [31, .8], [-6, 0], [21, 0], [9.4, -3.2]]);
+const SPOTS = [[-22.4, -3.2], [-15, -3.2], [-9, -3.2], [-6.2, -3.4], [1.4, -3.2], [10, -8], [14, -8], [16.8, -3.4], [19.6, -3.2], [-22.4, 3.2], [-19, 3.2], [-9, 3.2], [-7, 3.2], [2, 3.2], [7.2, 5], [16.8, 5], [20.4, 3.4], [23.2, 3.2], [12, 3], [-17, 0], [28, .8], [9, 11.4], [-20, -14], [2, -15.4], [19, -14.6], [34, -15.6], [-27, 0], [-40, 1], [-46, -4], [-52, 5], [-12, 17], [0, 19], [17, 17.2], [33, 17.6], [-34, 19], [-34.6, -21.6], [-24, -28], [-20.6, -22], [1.8, -21.6], [-4, -22.4]];
+const SPOTS2 = onF2([[-7.2, -3.2], [-1.4, -3.2], [3.8, -3.2], [7, -3.4], [16.8, -3.4], [22, -3.2], [32.8, -3.2], [-8, 3.2], [1.4, 3.2], [8, 7], [15, 7.2], [18.8, 3.2], [23.4, 3.2], [32.8, 3.2], [-10.4, 7.6], [-14, 0], [-18, 7.6], [-10.4, -7.6], [-3, 0], [24, .6]]);
 const foodG = new THREE.ConeGeometry(.42, .42, 3), paperG = new THREE.BoxGeometry(.55, .72, .06), milkG = new THREE.CylinderGeometry(.2, .24, .62, 10);
 const itemMesh = k => new THREE.Mesh(k === 'food' ? foodG : k === 'pass' ? paperG : milkG, new THREE.MeshLambertMaterial({ color: k === 'food' ? 0xe8952f : k === 'pass' ? 0x38b6ff : 0xffffff, emissive: k === 'food' ? 0x5a2c00 : k === 'pass' ? 0x003a5c : 0x444444 }));
 class Item { constructor(k, x, z) { this.k = k; this.x = x; this.z = z; this.m = itemMesh(k); this.m.castShadow = true; this.m.position.set(x, .8, z); scene.add(this.m); } kill() { scene.remove(this.m); } }
 
 /* ---------- күй ---------- */
 let S = { mode: 'menu', t: 0 }, guards = [], items = [], kids = [], role = store.get('role', 'student'), course = store.get('course', 0), muted = store.get('mute', false), lift = 0;
-const clearAll = () => { guards.forEach(g => g.kill()); items.forEach(i => i.kill()); kids.forEach(k => scene.remove(k.c.g)); guards = []; items = []; kids = []; if (S.warn) paint(S.warn.d); };
+const clearAll = () => { guards.forEach(g => g.kill()); items.forEach(i => i.kill()); kids.forEach(k => scene.remove(k.c.g)); eyes.forEach(e => e.kill()); eyes = []; guards = []; items = []; kids = []; if (S.warn) paint(S.warn.d); };
 
 function start() {
   clearAll(); lift = Math.max(lift, .001); audio(); show(null); $('hud').hidden = false; $('stick2').hidden = true;
   S = { mode: 'play', role, C: COURSE[course], course, t: 0, score: 0, day: 0, done: 0, lives: 3, passes: 0, ghosts: 0, boost: 0, stam: 1, safe: 0, combo: 0, right: 0, wrong: 0, p: { x: 0, z: 0 }, a: 0, kpp: 0 };
   const st = role === 'student'; hero.g.visible = st; boss.g.visible = !st; $('catch').hidden = st; beam.visible = arrow.visible = st; ringM.visible = false; bars.visible = st; lampM.visible = true;
   if (st) {
-    const a = shuffle(starts.filter(q => q.x < 60 && q.z > -20)), b = shuffle(starts.filter(q => q.x > 60)), c = shuffle(starts.filter(q => q.z < -20)); S.route = [a[0], b[0], c[0], b[1], c[1]]; if (course) S.route = shuffle(S.route); day();
+    const a = shuffle(starts.filter(q => q.x < 60 && q.z > -19)), b = shuffle(starts.filter(q => q.x > 60)), c = shuffle(starts.filter(q => q.z < -20)); S.route = [a[0], b[0], c[0], b[1], c[1]]; if (course) S.route = shuffle(S.route); day();
   } else teacher();
   camSnap = true; hud();
 }
@@ -158,9 +177,10 @@ const TASKS = [
   { t: 'Бұтаға жасырынбай өт', ok: () => !S.usedBush }, { t: 'Анықтаманы тап', ok: () => S.gotPass },
 ];
 function day() {
-  clearAll(); const s = S.route[S.day], c = S.course; Object.assign(S, { spawn: s, left: S.C.time, food: 0, milk: false, usedBush: false, gotPass: false, stealth: 2, eyes: 0, fell: false, warn: null, nextDoor: rnd(4, 7), task: (S.tasks ||= shuffle(TASKS))[S.day] }); place();
+  clearAll(); const s = S.route[S.day], c = S.course; Object.assign(S, { spawn: s, left: S.C.time, food: 0, milk: false, usedBush: false, gotPass: false, stealth: 2, eyes: 0, fell: false, warn: null, nextDoor: rnd(4, 7), kAlert: 0, task: (S.tasks ||= shuffle(TASKS))[S.day] }); place();
   for (const [k, r, cc, dd] of ROSTER) if (cc === c && S.day >= dd || cc < c && !ROSTER.some(q => q[1] === r && q[2] === c)) if (!guards.some(g => g.key === r)) { const g = new Guard(k, PATROL[r]); g.key = r; guards.push(g); }
-  guards.push(new Guard('guard', [[KPP.gx, KPP.gz]], { fixed: [Math.atan2(KPP.x - KPP.gx, KPP.z - KPP.gz), 1.9] }));
+  guards.push(new Guard('guard', [[KPP.gx, KPP.gz]], { fixed: [Math.atan2(KPP.x - KPP.gx, KPP.z - KPP.gz), -1.5] }));
+  eyes = S.course ? cams.filter(q => q.c <= S.course).map(q => new Cam(q)) : [];
   const free = a => shuffle(a.filter(([x, z]) => !blocked(x, z) && Math.hypot(x - s.x, z - s.z) > 3)), g1 = free(SPOTS), g2s = free(SPOTS2), on2 = s.x > 60, near = on2 ? g2s : g1.filter(p => (p[1] < -19) === (s.z < -20) || p[1] > 9);
   for (let i = 0; i < 8; i++) { const p = (on2 && i < 3 ? g2s : near === g2s ? g1 : near).pop(); if (p) items.push(new Item('food', ...p)); }
   const rest = g1.filter(p => !items.some(q => q.x === p[0] && q.z === p[1])); if (S.task.t.startsWith('Анық') || S.day === 2 && c < 2) items.push(new Item('pass', ...rest.pop())); items.push(new Item('milk', ...rest.pop()));
@@ -187,7 +207,7 @@ function escaped() {
 $('dGo').onclick = () => { $('dayCard').hidden = true; if (S.day === 4) return finish(true); S.day++; day(); camSnap = true; S.mode = 'play'; hud(); };
 
 /* мұғалім режимі */
-const N1 = [[-9, -3.4], [1, -3.4], [19, -3], [30, -3], [12, -5], [1, 3.4], [12, 6], [-12, 0], [-2, 0], [8, 0], [20, 0], [31, 0], [12, 12.5], [2, 12], [-12, 12], [20, 13], [-17, 4], [-30, 2], [-25, 12], [-14, -15.5], [2, -15], [12, -13], [30, -14], [30, 15], [-29, -22], [-16, -22], [-26, -18.4]].map(([x, z]) => ({ x, z })), N2 = onF2([[-9, -3.4], [15, -3.2], [23, -3.2], [-9, 3.4], [1, 3.4], [12, 3.4], [-12, 0], [-2, 0], [8, 0], [20, 0], [31, 0], [8, -4]]).map(([x, z]) => ({ x, z }));
+const N1 = [[-22, 0], [-15, 0], [-8, .6], [0, 0], [7, 0], [12, 0], [12, 7], [20, 0], [27, 0], [32, 0], [-9, -3.2], [1.6, -3.2], [-9, 3.2], [2, 3.2], [23.4, 3.2], [10, -8], [9.6, 11.2], [12, 15], [4, 13], [-12, 12.6], [-27, 4], [-40, 1], [-30, 12.6], [-14, -14.6], [4, -14.6], [20, -14.8], [32, -14.6], [28, 15], [-29, -21.6], [-16, -21.6], [-4, -21.6], [-28, -18]].map(([x, z]) => ({ x, z })), N2 = onF2([[-7, 0], [0, 0], [6, 0], [12, .2], [20, 0], [27, 0], [32, 0], [-1.4, -3.2], [22, -3.2], [1.4, 3.2], [23.4, 3.2], [12, 4], [8, 7], [-10.4, 0], [-14, 0], [-10.4, 7]]).map(([x, z]) => ({ x, z }));
 const NODES = [...N1, ...N2], nodes = f => f ? N2 : N1;
 const look3 = (o, why) => { if (why === 'hood') { const h = pick(HOOD); Object.assign(o, { coat: h, sleeve: h, legs: 0x5d7fa3, tie: null }); } else if (why) o.item = why; return o; };
 function kid(bad, far, f = Math.random() < .3 ? 1 : 0) {
@@ -232,11 +252,11 @@ function step(dt) {
   S.stam = clamp(S.stam + (run && S.boost <= 0 ? -dt / 2.8 : dt / 4.5), 0, 1);
   const v = m * (run ? 5.9 : 3.5) * (S.boost > 0 ? 1.15 : 1);
   if (m > .08) { S.p.x += x / l * v * dt; S.p.z += z / l * v * dt; S.a = turn(S.a, Math.atan2(x, z), dt * 14); collide(S.p, .34, st && !S.open ? gate : null); }
-  const f = floorOf(S.p) * F2; for (const q of stairs) if (Math.abs(S.p.x - f - q.x) < 1.1 && Math.abs(S.p.z - q.z) < 1.1) { S.p = { x: F2 - f + q.ox, z: q.oz }; S.safe = Math.max(S.safe, .5); S.nav = 0; camSnap = true; sfx('bush'); break; }
+  for (const q of stairs) if (Math.abs(S.p.x - q.x) < .95 && Math.abs(S.p.z - q.z) < .9) { S.p = { x: q.ox, z: q.oz }; S.safe = Math.max(S.safe, .5); S.nav = 0; camSnap = true; sfx('bush'); break; }
   c.g.position.x = S.p.x; c.g.position.z = S.p.z; c.g.rotation.y = S.a; anim(c, m > .08 ? v : 0, dt);
   if (st) {
     const was = S.hidden; S.hidden = bushes.some(b => dist(b, S.p) < b.r); if (S.hidden && !was) sfx('bush'); if (S.hidden) S.usedBush = true; c.g.scale.setScalar(S.hidden ? .8 : 1); c.g.visible = S.safe <= 0 || Math.floor(S.safe * 8) % 2 === 0;
-    doorStep(dt); for (const g of [...guards]) { g.step(dt); if (S.mode !== 'play') return; }
+    S.kAlert -= dt; for (const e of eyes) e.step(dt); doorStep(dt); for (const g of [...guards]) { g.step(dt); if (S.mode !== 'play') return; }
     kppStep(dt);
     for (let i = items.length; i--;) { const it = items[i]; it.m.rotation.y += dt * 2.5; it.m.position.y = .8 + Math.sin(S.t * 3 + i) * .1; if (dist(it, S.p) < .95) { it.kill(); items.splice(i, 1); sfx('pick'); if (it.k === 'food') S.food++; else if (it.k === 'pass') { S.passes++; S.gotPass = true; stick('good', 'Анықтама таптың!', 'Бір рет ұстаса, босатады', '✓', 1700); } else { S.boost = 7; S.stam = 1; S.milk = true; stick('good', 'Айран іштің!', '7 секунд шаршамай жүгіресің', '✓', 1700); } hud(); } }
     navStep(dt); beam.material.opacity = .28 + Math.sin(S.t * 4) * .1;
@@ -252,13 +272,13 @@ function step(dt) {
 // КПП: сары алаңда қозғалмай тұрып картаны оқыту керек
 function kppStep(dt) {
   const p = S.p, on = p.x > KPP.x0 && p.x < KPP.x1 && p.z > KPP.z0 && p.z < KPP.z1; lampM.material.color.setHex(S.kLook ? 0xe0301f : 0x35c759);
-  if (!S.open) { S.kpp = on ? S.kpp + dt / (1.1 + S.course * .2) : 0; if (S.kpp >= 1) { S.open = true; sfx('beep'); stick('good', 'Карта оқылды', 'Турникет ашылды, аялдамаға жүгір', '✓', 1500); } }
-  else if (p.z < 17) { S.open = false; S.kpp = 0; }
-  bars.rotation.y = S.open ? turn(bars.rotation.y, 1.5, dt * 8) : turn(bars.rotation.y, 0, dt * 8); bars.position.x = S.open ? 10.6 : 12.15;
+  if (!S.open) { S.kpp = on ? S.kpp + dt / (1.1 + S.course * .2) : 0; if (S.kpp >= 1) { S.open = true; sfx('beep'); stick('good', 'Бет танылды', 'Жасыл жанды: рамкадан өтіп, аялдамаға жүгір', '✓', 1500); } }
+  else if (p.z < 15) { S.open = false; S.kpp = 0; }
+  bars.scale.x = S.open ? Math.max(.12, bars.scale.x - dt * 5) : Math.min(1, bars.scale.x + dt * 5); if (S.open) lampM.material.color.setHex(0x35c759);
   $('kpp').hidden = !(on && !S.open); $('kpp').firstElementChild.style.width = Math.min(100, S.kpp * 100) + '%';
 }
 function navStep(dt) {
-  if ((S.nav -= dt) <= 0) { S.nav = .4; const f = floorOf(S.p); let to = S.open || S.p.z > 22 ? GOAL : KPP; if (f) to = stairs.map(q => ({ x: q.x + F2, z: q.z })).sort((a, b) => dist(a, S.p) - dist(b, S.p))[0]; const w = path(S.p, to); let q = w.find(e => dist(e, S.p) > 1.6) || to; S.dir = Math.atan2(q.x - S.p.x, q.z - S.p.z); }
+  if ((S.nav -= dt) <= 0) { S.nav = .4; const f = floorOf(S.p); let to = S.open || S.p.z > 22.3 ? GOAL : KPP; if (f) to = stairs.slice(1).sort((a, b) => dist(a, S.p) - dist(b, S.p))[0]; const w = path(S.p, to); let q = w.find(e => dist(e, S.p) > 1.6) || to; S.dir = Math.atan2(q.x - S.p.x, q.z - S.p.z); }
   S.da = turn(S.da ?? S.dir, S.dir, dt * 9); arrow.position.set(S.p.x + Math.sin(S.da) * 1.5, .12, S.p.z + Math.cos(S.da) * 1.5); arrow.rotation.set(-Math.PI / 2, 0, S.da + Math.PI);
 }
 function camera(dt, now) {
@@ -292,12 +312,12 @@ class Led {
 }
 const led1 = new Led('led1'); let ledT = 0;
 function leds(now) { if (now - ledT < 33) return; const dt = Math.min(.1, (now - ledT) / 1000); ledT = now; if (!$('menu').hidden) led1.draw(dt); }
-const mk = 252 / 86, mx = x => (x + 46) * mk, mz = z => (z + 32) * mk, maps = [0, 1].map(f => {
-  const c = document.createElement('canvas'); c.width = 252; c.height = 168; const g = c.getContext('2d'), X = f * F2; g.fillStyle = f ? '#dfe6ea' : '#fbf5e9'; g.fillRect(0, 0, 252, 168); if (!f) { g.fillStyle = '#9ccaa0'; g.fillRect(mx(-44), mz(-8), 23 * mk, 17 * mk); }
-  g.fillStyle = '#eadfc4'; g.fillRect(mx(-14), mz(-9), 50 * mk, 18 * mk); g.fillStyle = '#5b6470'; for (const w of walls) if ((w.x0 > 60) === !!f && Math.max(w.x1 - w.x0, w.z1 - w.z0) > 1.4 && (!w.see || w.x1 - w.x0 > 5)) g.fillRect(mx(w.x0 - X), mz(w.z0), Math.max(2, (w.x1 - w.x0) * mk), Math.max(2, (w.z1 - w.z0) * mk));
-  g.fillStyle = '#4e9463'; for (const b of bushes) if ((b.x > 60) === !!f) { g.beginPath(); g.arc(mx(b.x - X), mz(b.z), 3, 0, 7); g.fill(); } g.fillStyle = '#17756f'; for (const q of stairs) g.fillRect(mx(q.x) - 4, mz(q.z) - 4, 8, 8); g.font = '700 20px sans-serif'; g.fillText(f ? '2-қабат' : '1-қабат', 6, 160); return c;
+const mk = 252 / 100, mx = x => (x + 60) * mk, mz = z => (z + 32) * mk + 10, maps = [0, 1].map(f => {
+  const c = document.createElement('canvas'); c.width = 252; c.height = 168; const g = c.getContext('2d'), X = f * F2; g.fillStyle = f ? '#dfe6ea' : '#fbf5e9'; g.fillRect(0, 0, 252, 168); if (!f) { g.fillStyle = '#9ccaa0'; g.fillRect(mx(-58), mz(-8), 23 * mk, 17 * mk); }
+  g.fillStyle = '#eadfc4'; g.fillRect(mx(-24), mz(-9), 58 * mk, 18 * mk); g.fillStyle = '#5b6470'; for (const w of walls) if ((w.x0 > 60) === !!f && Math.max(w.x1 - w.x0, w.z1 - w.z0) > 1.4 && (!w.see || w.x1 - w.x0 > 5)) g.fillRect(mx(w.x0 - X), mz(w.z0), Math.max(2, (w.x1 - w.x0) * mk), Math.max(2, (w.z1 - w.z0) * mk));
+  g.fillStyle = '#4e9463'; for (const b of bushes) if ((b.x > 60) === !!f) { g.beginPath(); g.arc(mx(b.x - X), mz(b.z), 3, 0, 7); g.fill(); } g.fillStyle = '#17756f'; for (const q of stairs) if ((q.x > 60) === !!f) g.fillRect(mx(q.x - X) - 4, mz(q.z) - 4, 8, 8); g.font = '700 20px sans-serif'; g.fillText(f ? '2-қабат' : '1-қабат', 6, 20); return c;
 });
-function minimap() { if ($('hud').hidden || !S.p) return; const f = floorOf(S.p), X = f * F2, g = $('map').getContext('2d'); g.drawImage(maps[f], 0, 0); const dot = (p, c, r) => { g.fillStyle = c; g.beginPath(); g.arc(mx(p.x - X), mz(p.z), r, 0, 7); g.fill(); }; if (S.role === 'student') { if (!f) dot(GOAL, '#12b5a0', 8); for (const q of guards) if (q.f === f && (q.st === 'chase' || dist(q.p, S.p) < S.C.map)) dot(q.p, q.st === 'chase' ? '#e0301f' : '#e08a00', 6); } g.strokeStyle = '#fff'; g.lineWidth = 3; dot(S.p, '#1d4ed8', 7); g.stroke(); }
+function minimap() { if ($('hud').hidden || !S.p) return; const f = floorOf(S.p), X = f * F2, g = $('map').getContext('2d'); g.drawImage(maps[f], 0, 0); const dot = (p, c, r) => { g.fillStyle = c; g.beginPath(); g.arc(mx(p.x - X), mz(p.z), r, 0, 7); g.fill(); }; if (S.role === 'student') { if (!f) dot(GOAL, '#12b5a0', 8); for (const q of eyes) if (q.f === f) dot(q.o, '#2f7dff', 4); for (const q of guards) if (q.f === f && (q.st === 'chase' || dist(q.p, S.p) < S.C.map)) dot(q.p, q.st === 'chase' ? '#e0301f' : '#e08a00', 6); } g.strokeStyle = '#fff'; g.lineWidth = 3; dot(S.p, '#1d4ed8', 7); g.stroke(); }
 
 /* рейтинг */
 async function rpc(f, b = {}) { const r = await fetch(API + f, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: AbortSignal.timeout?.(12000) }); if (!r.ok) throw Error(await r.text()); return r.json(); }
@@ -346,14 +366,14 @@ function makeShots() {
       ['no', 'Мұғалімнің сары жарығына түспе', shoot(g => { cone(g, -1, -.75, 0xffc23d); P(g, STAFF.zavuch, -1, 1.2); P(g, H, 1.1, -.6); }, 0, .8, 6)],
       ['ok', 'Бұта мен үлкен гүлге жасырын', shoot(g => { P(g, H, .1, .2).g.position.z = -.4; const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.85, 2), new THREE.MeshLambertMaterial({ color: 0x3f7f45 })); m.position.set(0, .55, .5); g.add(m); })],
       ['no', 'Есік жыпылықтаса, ішінен мұғалім шығады', shoot(g => { B0(g, 5, 2.6, .2, 0, 1.3, -.9, 0xf6efe0); B0(g, 1.4, 2.1, .14, -.5, 1.05, -.78, 0xff4a30); P(g, STAFF.duty, .6, .3); }, 0, 1.05, 5)],
-      ['ok', 'КПП-да шам жасыл кезде сары алаңда тұр', shoot(g => { B0(g, 1.8, 1.7, 1.2, 1.3, .85, -.4, 0xead9bb); B0(g, 2, .16, 1.5, 1.3, 1.78, -.4, 0x17756f); B0(g, 1.8, .03, 1.2, -.8, .02, .2, 0xffd97a); for (let i = 0; i < 4; i++) B0(g, .4, .1, .1, -1.4 + i * .4, .85, -.5, i % 2 ? 0xffffff : 0xc5362b); const m = new THREE.Mesh(new THREE.SphereGeometry(.2, 12, 8), new THREE.MeshBasicMaterial({ color: 0x35c759 })); m.position.set(.6, 2.05, .2); g.add(m); P(g, H, -.8, .3); }, 0, .95, 5.4)],
+      ['ok', 'КПП: күзетші бұрылғанда бетіңді сканерлет', shoot(g => { B0(g, 1.8, 1.7, 1.2, 1.3, .85, -.4, 0xead9bb); B0(g, 2, .16, 1.5, 1.3, 1.78, -.4, 0x17756f); B0(g, 1.8, .03, 1.2, -.8, .02, .2, 0xffd97a); for (let i = 0; i < 4; i++) B0(g, .4, .1, .1, -1.4 + i * .4, .85, -.5, i % 2 ? 0xffffff : 0xc5362b); const m = new THREE.Mesh(new THREE.SphereGeometry(.2, 12, 8), new THREE.MeshBasicMaterial({ color: 0x35c759 })); m.position.set(.6, 2.05, .2); g.add(m); P(g, H, -.8, .3); }, 0, .95, 5.4)],
     ],
   }; size();
 }
 function openHow(next) {
   if (!shots) makeShots(); howNext = next; seenHow[role] = true; const st = role === 'student'; $('hT').textContent = st ? 'Қалай қашасың?' : 'Кімді тоқтатасың?';
   $('hCards').replaceChildren(...shots[role].map(([k, t, c]) => { const f = document.createElement('figure'), q = document.createElement('figcaption'), b = document.createElement('b'); f.className = k; b.textContent = k === 'ok' ? '✓' : '✕'; q.textContent = t; f.append(c, b, q); return f; }));
-  $('hNote').textContent = st ? 'Апта 5 күн, әр күні басқа жерден шығасың. Ешкімге көрінбесең, «Елес» бонусын аласың.' : 'Дұрыс тоқтатсаң, ұпай өседі. Жазықсыз студентті тоқтатсаң, ұпай кемиді. Екі қабатты да тексер.'; $('hGo').textContent = next ? 'Түсіндім, бастау' : 'Түсіндім'; show('how');
+  $('hNote').textContent = st ? 'Апта 5 күн, әр күні басқа жерден шығасың. Сыртқа екі есік бар, аумақтан тек КПП арқылы шығасың. 2 және 3-курста дәлізде камера бар: көк жарығына түспе. Ешкімге көрінбесең, «Елес» бонусын аласың.' : 'Дұрыс тоқтатсаң, ұпай өседі. Жазықсыз студентті тоқтатсаң, ұпай кемиді. Екі қабатты да тексер.'; $('hGo').textContent = next ? 'Түсіндім, бастау' : 'Түсіндім'; show('how');
 }
 $('hGo').onclick = () => { if (howNext) howNext(); else show('menu'); }; $('openHow').onclick = () => openHow(null);
 $('again').onclick = start; const menu = () => { clearAll(); $('dayCard').hidden = $('stick2').hidden = $('kpp').hidden = true; hero.g.visible = boss.g.visible = false; ringM.visible = beam.visible = arrow.visible = false; S = { mode: 'menu', t: 0 }; $('hud').hidden = true; show('menu'); }; $('toMenu').onclick = $('quit').onclick = menu;
@@ -372,10 +392,10 @@ addEventListener('contextmenu', e => e.preventDefault());
 
 /* дыбыс */
 let ac; function audio() { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch { } }
-function sfx(n) { if (muted || !ac) return; const p = { alert: [[620, 0, .1, 'square'], [880, .1, .18, 'square']], caught: [[330, 0, .16, 'sawtooth'], [240, .15, .16, 'sawtooth'], [160, .3, .35, 'sawtooth']], pick: [[660, 0, .07, 'triangle'], [990, .07, .12, 'triangle']], win: [[523, 0, .12, 'triangle'], [659, .12, .12, 'triangle'], [784, .24, .12, 'triangle'], [1047, .36, .3, 'triangle']], tick: [[1200, 0, .04, 'sine']], door: [[210, 0, .1, 'sawtooth'], [140, .08, .16, 'sawtooth']], creak: [[300, 0, .12, 'sawtooth'], [380, .14, .16, 'sawtooth']], beep: [[1400, 0, .08, 'sine'], [1800, .1, .12, 'sine']], bush: [[180, 0, .06, 'triangle'], [150, .06, .08, 'triangle']] }[n]; for (const [f, t, d, w] of p) { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = w; o.frequency.value = f; g.gain.setValueAtTime(w === 'triangle' || w === 'sine' ? .16 : .06, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); } }
+function sfx(n) { if (muted || !ac) return; const p = { alert: [[620, 0, .1, 'square'], [880, .1, .18, 'square']], caught: [[330, 0, .16, 'sawtooth'], [240, .15, .16, 'sawtooth'], [160, .3, .35, 'sawtooth']], pick: [[660, 0, .07, 'triangle'], [990, .07, .12, 'triangle']], win: [[523, 0, .12, 'triangle'], [659, .12, .12, 'triangle'], [784, .24, .12, 'triangle'], [1047, .36, .3, 'triangle']], tick: [[1200, 0, .04, 'sine']], door: [[210, 0, .1, 'sawtooth'], [140, .08, .16, 'sawtooth']], creak: [[300, 0, .12, 'sawtooth'], [380, .14, .16, 'sawtooth']], beep: [[1400, 0, .08, 'sine'], [1800, .1, .12, 'sine']], cam: [[900, 0, .08, 'square'], [900, .14, .08, 'square'], [900, .28, .08, 'square']], bush: [[180, 0, .06, 'triangle'], [150, .06, .08, 'triangle']] }[n]; for (const [f, t, d, w] of p) { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = w; o.frequency.value = f; g.gain.setValueAtTime(w === 'triangle' || w === 'sine' ? .16 : .06, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); } }
 const mute = () => { $('snd').textContent = muted ? '♪̸' : '♪'; $('snd').style.opacity = muted ? .55 : 1; $('snd').setAttribute('aria-pressed', !muted); }; mute(); $('snd').onclick = () => { muted = !muted; store.set('mute', muted); mute(); };
 
 addEventListener('resize', size); size(); beam.visible = arrow.visible = false; path({ x: 0, z: 0 }, GOAL); hero.g.visible = false;
 document.fonts?.ready.then(() => led1.set(TICKER.join('   •   ')));
-if (location.hostname === 'localhost') window.T = { get S() { return S; }, get guards() { return guards; }, get kids() { return kids; }, get items() { return items; }, get target() { return target; }, step, path, inp, blocked, PATROL, NODES, SPOTS, SPOTS2, starts, stairs, doors, KPP, GOAL, F2, dist, day, floorOf, escaped, ray, halt() { stop = true; }, draw(n = 1) { for (let i = 0; i < n; i++) camera(.05, last += 50); ren.render(scene, cam); leds(last += 40); minimap(); }, hud };
+if (location.hostname === 'localhost') window.T = { get S() { return S; }, get guards() { return guards; }, get kids() { return kids; }, get items() { return items; }, get target() { return target; }, get eyes() { return eyes; }, cams, bushes, walls, step, path, inp, blocked, PATROL, NODES, SPOTS, SPOTS2, starts, stairs, doors, KPP, GOAL, F2, dist, day, floorOf, escaped, ray, halt() { stop = true; }, draw(n = 1) { for (let i = 0; i < n; i++) camera(.05, last += 50); ren.render(scene, cam); leds(last += 40); minimap(); }, hud };
 requestAnimationFrame(frame);
