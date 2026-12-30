@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- ЖОБА: жариялағанда төмендегі robots жолын өшіріп, GoatCounter блогын қосу керек -->
-<meta name="robots" content="noindex,nofollow">
 <title>Докторантураға түсуге дайынсың ба?</title>
 <meta name="description" content="15 тармақты белгіле де, докторантураға түсуге не жетпейтінін 2 минутта біл.">
-<meta property="og:title" content="Докторантураға түсуге дайынсың ба?"><meta property="og:description" content="15 тармақты белгіле де, не жетпейтінін 2 минутта біл."><meta property="og:type" content="website"><meta property="og:url" content="https://olzhastoktassyn.github.io/PhD-Tusu/">
+<meta property="og:title" content="Докторантураға түсуге дайынсың ба?"><meta property="og:description" content="15 тармақты белгіле де, не жетпейтінін 2 минутта біл."><meta property="og:type" content="website"><meta property="og:image" content="https://olzhastoktassyn.github.io/PhD-Tusu/og.png"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://olzhastoktassyn.github.io/PhD-Tusu/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#141414,#f4f4f1);--mut:light-dark(#5c5c58,#aaa9a2);--line:light-dark(#dededa,#383835);--soft:light-dark(#f4f4f1,#20201e);--y:#ffe14a}
@@ -134,4 +132,20 @@ if(open&&!left){$('#c').textContent='!';$('#ct').textContent='Өтініш қа�
 new IntersectionObserver(([e])=>$('.bar').toggleAttribute('data-off',e.isIntersecting||e.boundingClientRect.top<0)).observe($('.res'));
 draw();
 }</script>
+<!-- GoatCounter: беттің ашылуы + таңдалған бөлім (#D089, #kbtu, #material) жеке оқиға болып саналады. Өзіңді санамау: беттің соңына #toggle-goatcounter қос. -->
+<script>{
+const p=location.pathname.replace(/index\.html$/,'');
+window.goatcounter={path:p};
+let last='',tm;
+const sent=()=>{const h=location.hash.slice(1);if(h===last||h==='toggle-goatcounter')return;last=h;const g=window.goatcounter;
+if(!h||!g.url||g.filter())return;
+let n='';try{n=[...document.querySelectorAll('option')].find(o=>o.value===h)?.textContent||''}catch{}
+const u=g.url({path:(p.replace(/\//g,'')||'profil')+' #'+h,title:n||document.title,referrer:'',event:true});
+if(u)navigator.sendBeacon(u.replace(/&q=[^&]*/,''))};
+const later=()=>{clearTimeout(tm);tm=setTimeout(sent,1000)};
+const ps=history.pushState;history.pushState=function(){const r=ps.apply(this,arguments);later();return r};
+addEventListener('hashchange',later);addEventListener('popstate',later);
+window.gcReady=later;
+}</script>
+<script data-goatcounter="https://olzhastoktassyn.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="gcReady()"></script>
 </body></html>
