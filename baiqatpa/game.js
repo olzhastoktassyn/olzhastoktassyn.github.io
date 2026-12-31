@@ -1,8 +1,11 @@
 import * as THREE from 'three';
-import { API, KEY, STAFF, TICKER } from './config.js?v=5';
-import { build, walls, bushes, doors, gate, KPP, stairs, cams, F2, starts, seats, GOAL, B, SKY, winter, ray, collide, path, blocked, label } from './world.js?v=5';
+import { API, KEY, STAFF, TICKER } from './config.js?v=6';
+import { build, walls, bushes, doors, gate, KPP, stairs, cams, F2, starts, seats, GOAL, B, SKY, winter, ray, collide, path, blocked, label } from './world.js?v=6';
 
-const $ = id => document.getElementById(id), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const $ = id => document.getElementById(id);
+// күннің қашуында кездейсоқтық бәріне бірдей: R күн нөмірінен басталады
+let R = Math.random; const seed = n => { let a = n * 2654435761 >>> 0; R = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const rnd = (a, b) => a + R() * (b - a), pick = a => a[Math.floor(R() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * Math.min(1, k);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('bq_' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('bq_' + k, JSON.stringify(v)); } catch { } } };
@@ -45,7 +48,7 @@ function person(o) {
 function anim(c, v, dt) { c.t += dt * (2 + v * 2.3); const s = v > .1 ? Math.sin(c.t) * Math.min(.95, .3 + v * .12) : 0; c.L.rotation.x = s; c.R.rotation.x = -s; c.A.rotation.x = -s * .8; if (!c.hold) c.D.rotation.x = s * .8; c.g.position.y = v > .1 ? Math.abs(Math.sin(c.t)) * .05 : 0; }
 const UNI = [{ coat: 0xffffff, legs: 0x1f2a44, sleeve: 0xffffff, tie: 0x1f2a44 }, { coat: 0x1f2a44, legs: 0x1f2a44, tie: 0x8d2f45 }, { coat: 0x1f2a44, legs: 0x1f2a44, sleeve: 0xffffff, tie: 0x1f2a44 }];
 const HAIR = [0x1d1917, 0x2f221b, 0x3e2a1e], HOOD = [0xff7a1a, 0xe03a7a, 0x9be22d, 0xffd21f, 0x8f4be0];
-const uni = () => ({ ...pick(UNI), hair: pick(HAIR), long: Math.random() < .5 });
+const uni = () => ({ ...pick(UNI), hair: pick(HAIR), long: R() < .5 });
 for (const [x, z, r] of seats) { const p = person(uni()); p.g.position.set(x, -.22, z); p.g.rotation.y = r; p.L.rotation.x = p.R.rotation.x = -1.4; p.g.updateMatrixWorld(); if (x > 60) { scene.remove(p.g); g2.add(p.g); } }
 const hero = person({ coat: 0xffffff, legs: 0x1f2a44, sleeve: 0xffffff, tie: 0x17756f, hair: 0x1d1917, pack: 0xffc23d });
 const boss = person({ coat: 0x17756f, legs: 0x2b2b35, tie: 0xffc23d, hair: 0x2a2320 }); boss.g.visible = false;
@@ -143,7 +146,7 @@ const paint = (d, c) => { bang.visible = !!c; bang.position.set(d.x, 2.2, d.z > 
 function doorStep(dt) {
   if (S.warn) {
     S.warn.t -= dt; const d = S.warn.d; paint(d, Math.floor(S.warn.t * 9) % 2 ? 0xff4a30 : 0xffc23d);
-    if (S.warn.t <= 0) { paint(d); S.warn = null; const s = d.f * F2, l = Math.max(s + (d.f ? -7.6 : -22.4), d.x - 6), q = Math.min(s + 32, d.x + 6), z = d.z > 0 ? .9 : -.9, g = new Guard(d.who, [[d.x, d.z], [Math.random() < .5 ? l : q, z], [d.x, d.z]], { life: 10, a: d.a, door: d }); guards.push(g); sfx('door'); }
+    if (S.warn.t <= 0) { paint(d); S.warn = null; const s = d.f * F2, l = Math.max(s + (d.f ? -7.6 : -22.4), d.x - 6), q = Math.min(s + 32, d.x + 6), z = d.z > 0 ? .9 : -.9, g = new Guard(d.who, [[d.x, d.z], [R() < .5 ? l : q, z], [d.x, d.z]], { life: 10, a: d.a, door: d }); guards.push(g); sfx('door'); }
   } else if ((S.nextDoor -= dt) <= 0) {
     S.nextDoor = rnd(...S.C.door); const f = floorOf(S.p); const c = doors.filter(d => d.f === f && dist(d, S.p) < 7.5 && dist(d, S.p) > 2.6 && !guards.some(g => g.door === d));
     if (c.length && Math.abs(S.p.x - f * F2 - 5) < 29 && Math.abs(S.p.z) < 9) { S.warn = { d: pick(c), t: S.C.warn }; sfx('creak'); } else S.nextDoor = 2;
@@ -162,16 +165,21 @@ class Item { constructor(k, x, z) { this.k = k; this.x = x; this.z = z; this.m =
 let S = { mode: 'menu', t: 0 }, guards = [], items = [], kids = [], role = store.get('role', 'student'), course = store.get('course', 0), muted = store.get('mute', false), lift = 0;
 const clearAll = () => { guards.forEach(g => g.kill()); items.forEach(i => i.kill()); kids.forEach(k => scene.remove(k.c.g)); eyes.forEach(e => e.kill()); eyes = []; guards = []; items = []; kids = []; if (S.warn) paint(S.warn.d); };
 
-function start() {
+let D = null; // бүгінгі күн: { day, n, used }
+function start(daily = false) {
+  const rl = daily ? 'student' : role, cr = daily ? 1 : course; if (daily) seed(D.n); else R = Math.random;
   clearAll(); lift = Math.max(lift, .001); audio(); show(null); $('hud').hidden = false; $('stick2').hidden = true;
-  S = { mode: 'play', role, C: COURSE[course], course, t: 0, score: 0, day: 0, done: 0, lives: 3, passes: 0, ghosts: 0, boost: 0, stam: 1, safe: 0, combo: 0, right: 0, wrong: 0, p: { x: 0, z: 0 }, a: 0, kpp: 0 };
-  const st = role === 'student'; hero.g.visible = st; boss.g.visible = !st; $('catch').hidden = st; beam.visible = arrow.visible = st; ringM.visible = false; bars.visible = st; lampM.visible = true;
-  if (st) {
+  S = { mode: 'play', role: rl, daily, C: COURSE[cr], course: cr, t: 0, score: 0, day: 0, done: 0, lives: daily ? 1 : 3, passes: 0, ghosts: 0, boost: 0, stam: 1, safe: 0, combo: 0, right: 0, wrong: 0, p: { x: 0, z: 0 }, a: 0, kpp: 0 };
+  const st = rl === 'student'; hero.g.visible = st; boss.g.visible = !st; $('catch').hidden = st; beam.visible = arrow.visible = st; ringM.visible = false; bars.visible = st; lampM.visible = true;
+  if (daily) { // әр күні басқа бастау орны, барлық орын кезекпен келеді
+    const L = starts.length, q = (D.n - 1) % L, w = Math.floor((D.n - 1) / L); seed(1000 + w); const o = shuffle(starts); seed(D.n); S.route = Array(5).fill(o[q]); S.day = 1 + D.n % 3; S.tasks = Array(5).fill(pick(TASKS));
+    D.used++; const pd = { day: D.day, n: D.n, g: me.g, nm: me.n, score: 0, ms: 0, stealth: 0 }; store.set('pend', [...store.get('pend', []), pd]); day();
+  } else if (st) {
     const a = shuffle(starts.filter(q => q.x < 60 && q.z > -19)), b = shuffle(starts.filter(q => q.x > 60)), c = shuffle(starts.filter(q => q.z < -20)); S.route = [a[0], b[0], c[0], b[1], c[1]]; if (course) S.route = shuffle(S.route); day();
   } else teacher();
-  camSnap = true; hud();
+  camSnap = true; hud(); log('start');
 }
-const shuffle = a => { a = [...a]; for (let i = a.length; i-- > 1;) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const shuffle = a => { a = [...a]; for (let i = a.length; i-- > 1;) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const TASKS = [
   { t: '4 самса жина', ok: () => S.food >= 4 }, { t: '40 секундтан тез шық', ok: () => S.C.time - S.left <= 40 }, { t: 'Айран ішіп үлгер', ok: () => S.milk },
   { t: 'Бұтаға жасырынбай өт', ok: () => !S.usedBush }, { t: 'Анықтаманы тап', ok: () => S.gotPass },
@@ -184,33 +192,38 @@ function day() {
   const free = a => shuffle(a.filter(([x, z]) => !blocked(x, z) && Math.hypot(x - s.x, z - s.z) > 3)), g1 = free(SPOTS), g2s = free(SPOTS2), on2 = s.x > 60, near = on2 ? g2s : g1.filter(p => (p[1] < -19) === (s.z < -20) || p[1] > 9);
   for (let i = 0; i < 8; i++) { const p = (on2 && i < 3 ? g2s : near === g2s ? g1 : near).pop(); if (p) items.push(new Item('food', ...p)); }
   const rest = g1.filter(p => !items.some(q => q.x === p[0] && q.z === p[1])); if (S.task.t.startsWith('Анық') || S.day === 2 && c < 2) items.push(new Item('pass', ...rest.pop())); items.push(new Item('milk', ...rest.pop()));
-  stick('info', DAYS[S.day], `${s.n}. Тапсырма: ${S.task.t}`, S.day + 1, 3200);
+  stick('info', S.daily ? `Күннің қашуы №${D.n}` : DAYS[S.day], `${s.n}. Тапсырма: ${S.task.t}`, S.daily ? '★' : S.day + 1, 3200);
 }
 function place() { S.p = { x: S.spawn.x, z: S.spawn.z }; S.a = S.spawn.z < 0 ? 0 : Math.PI; S.safe = 1.5; S.stam = 1; S.kpp = 0; S.open = false; S.nav = 0; }
+// ұсталған жерден КПП-ға (өтіп кетсе, аялдамаға) дейінгі жол
+function toGo() {
+  const len = (a, b) => { let d = 0, q = a; for (const e of [...path(a, b), b]) { d += dist(q, e); q = e; } return d; }, to = S.open ? GOAL : KPP;
+  const m = floorOf(S.p) ? Math.min(...stairs.slice(1).map(q => len(S.p, q) + len({ x: q.ox, z: q.oz }, to))) : len(S.p, to); return `${S.open ? 'Аялдамаға' : 'КПП-ға'} ${Math.max(1, Math.round(m))} метр қалды`;
+}
 function caught(g) {
   if (S.mode !== 'play') return;
   if (S.passes > 0) { S.passes--; S.safe = 3; S.stealth = 0; guards.forEach(x => { x.st = 'look'; x.see = 0; x.wait = 2.6; x.path = []; }); sfx('pick'); stick('good', 'Анықтама құтқарды!', '3 секундың бар, қаш', '✓', 1800); hud(); return; }
-  S.lives--; S.fell = true; S.stealth = 0; S.mode = 'hold'; S.hold = 2.4; sfx('caught'); $('flash').animate([{ opacity: .9 }, { opacity: 0 }], 900); navigator.vibrate?.(120);
-  stick('bad', 'Ұсталдың!', `${g.o.name}: «${g.o.say}»`, '✕', 2400);
+  S.far = toGo(); S.lives--; S.fell = true; S.stealth = 0; S.mode = 'hold'; S.hold = 1.9; sfx('caught'); $('flash').animate([{ opacity: .9 }, { opacity: 0 }], 900); navigator.vibrate?.(120);
+  stick('bad', 'Ұсталдың!', `${S.far}. ${g.o.name}: «${g.o.say}»`, '✕', 1900);
   S.next = () => { if (S.lives <= 0) return finish(); for (let i = guards.length; i--;) if (guards[i].life) { guards[i].kill(); guards.splice(i, 1); } if (S.warn) { paint(S.warn.d); S.warn = null; } place(); S.left = Math.max(S.left, S.C.time * .5); guards.forEach(x => x.home()); camSnap = true; S.mode = 'play'; }; hud();
 }
 // күн қорытындысы: ұпай неден жиналғаны анық көрінеді
 function escaped() {
-  const k = S.C.k, rows = [['Аялдамаға жеттің', 300], [`Қалған уақыт: ${Math.ceil(S.left)} с`, Math.ceil(S.left) * 3], [`Самса: ${S.food}`, S.food * 30]];
+  const k = S.daily ? 1 : S.C.k, rows = [['Аялдамаға жеттің', 300], [`Қалған уақыт: ${Math.ceil(S.left)} с`, Math.ceil(S.left) * 3], [`Самса: ${S.food}`, S.food * 30]];
   const sl = S.stealth; S.ghosts = sl === 2 ? S.ghosts + 1 : 0; rows.push(sl === 2 ? ['Елес: сені ешкім көрген жоқ', 400] : sl === 1 ? ['Көзге түстің, бірақ ешкім қумады', 200] : S.fell ? ['Бүгін ұсталдың', 0] : ['Қуғыннан құтылдың', 80]);
   if (S.ghosts > 1) rows.push([`Қатарынан ${S.ghosts} күн елес`, (S.ghosts - 1) * 100]); const ok = S.task.ok(); rows.push([`Тапсырма: ${S.task.t}`, ok ? 150 : 0]);
   const sum = rows.reduce((a, q) => a + q[1], 0), total = Math.round(sum * k); if (k > 1) rows.push([`${S.C.n} коэффициенті`, '×' + k]); S.score += total; S.done = S.day + 1; S.mode = 'wait'; sfx('win');
-  const stars = 1 + (sl > 0 ? 1 : 0) + (sl === 2 ? 1 : 0); $('dT').textContent = DAYS[S.day]; $('dStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars); $('dStars').setAttribute('aria-label', `${stars} жұлдыз`);
+  const stars = 1 + (sl > 0 ? 1 : 0) + (sl === 2 ? 1 : 0); $('dT').textContent = S.daily ? `Күннің қашуы №${D.n}` : DAYS[S.day]; $('dStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars); $('dStars').setAttribute('aria-label', `${stars} жұлдыз`);
   $('dRows').replaceChildren(...rows.map(([t, v]) => { const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = t; b.textContent = typeof v === 'string' ? v : '+' + v; if (v === 0) li.className = 'zero'; li.append(a, b); return li; })); $('dSum').textContent = '+' + total;
-  $('dGo').textContent = S.day === 4 ? 'Нәтижені көру' : 'Келесі күн'; $('stick2').hidden = true; $('dayCard').hidden = false; hud();
+  $('dGo').textContent = S.daily || S.day === 4 ? 'Нәтижені көру' : 'Келесі күн'; $('stick2').hidden = true; $('dayCard').hidden = false; hud();
 }
-$('dGo').onclick = () => { $('dayCard').hidden = true; if (S.day === 4) return finish(true); S.day++; day(); camSnap = true; S.mode = 'play'; hud(); };
+$('dGo').onclick = () => { $('dayCard').hidden = true; if (S.daily || S.day === 4) return finish(true); S.day++; day(); camSnap = true; S.mode = 'play'; hud(); };
 
 /* мұғалім режимі */
 const N1 = [[-22, 0], [-15, 0], [-8, .6], [0, 0], [7, 0], [12, 0], [12, 7], [20, 0], [27, 0], [32, 0], [-9, -3.2], [1.6, -3.2], [-9, 3.2], [2, 3.2], [23.4, 3.2], [10, -8], [9.6, 11.2], [12, 15], [4, 13], [-12, 12.6], [-27, 4], [-40, 1], [-30, 12.6], [-14, -14.6], [4, -14.6], [20, -14.8], [32, -14.6], [28, 15], [-29, -21.6], [-16, -21.6], [-4, -21.6], [-28, -18]].map(([x, z]) => ({ x, z })), N2 = onF2([[-7, 0], [0, 0], [6, 0], [12, .2], [20, 0], [27, 0], [32, 0], [-1.4, -3.2], [22, -3.2], [1.4, 3.2], [23.4, 3.2], [12, 4], [8, 7], [-10.4, 0], [-14, 0], [-10.4, 7]]).map(([x, z]) => ({ x, z }));
 const NODES = [...N1, ...N2], nodes = f => f ? N2 : N1;
 const look3 = (o, why) => { if (why === 'hood') { const h = pick(HOOD); Object.assign(o, { coat: h, sleeve: h, legs: 0x5d7fa3, tie: null }); } else if (why) o.item = why; return o; };
-function kid(bad, far, f = Math.random() < .3 ? 1 : 0) {
+function kid(bad, far, f = R() < .3 ? 1 : 0) {
   const why = bad ? pick(['hood', 'food', 'phone']) : null, o = look3(uni(), why), L = nodes(f); let n = pick(L); for (let i = 0; i < 20 && far && dist(n, S.p) < 12; i++) n = pick(L);
   const k = { c: person(o), f, p: { x: n.x + rnd(-.3, .3), z: n.z + rnd(-.3, .3) }, a: rnd(0, 6), path: [], wait: rnd(0, 2), bad, why, v: rnd(1.3, 2), flee: 0 }; k.c.g.position.set(k.p.x, 0, k.p.z); kids.push(k); return k;
 }
@@ -218,7 +231,7 @@ function teacher() { S.p = { x: 12, z: 5 }; S.a = 0; S.left = 90; for (let i = 0
 let target = null;
 function kidStep(k, dt) {
   const near = k.f === floorOf(S.p), d = near ? dist(k.p, S.p) : 99; k.c.g.visible = near; let v = k.v;
-  if (k.bad && d < 5.5 && k.flee <= 0 && Math.random() < dt * (1 + S.course) && ray(k.p.x, k.p.z, S.p.x - k.p.x, S.p.z - k.p.z) >= 1) { k.flee = 3; k.wait = 0; let best = null, m = -1; for (let i = 0; i < 8; i++) { const n = pick(nodes(k.f)), q = dist(n, S.p); if (q > m) { m = q; best = n; } } k.path = path(k.p, best); }
+  if (k.bad && d < 5.5 && k.flee <= 0 && R() < dt * (1 + S.course) && ray(k.p.x, k.p.z, S.p.x - k.p.x, S.p.z - k.p.z) >= 1) { k.flee = 3; k.wait = 0; let best = null, m = -1; for (let i = 0; i < 8; i++) { const n = pick(nodes(k.f)), q = dist(n, S.p); if (q > m) { m = q; best = n; } } k.path = path(k.p, best); }
   if (k.flee > 0) { k.flee -= dt; v = S.C.kid; }
   if (k.wait > 0) { k.wait -= dt; v = 0; if (k.wait <= 0) k.path = path(k.p, pick(nodes(k.f))); } else if (!k.path.length) { k.wait = rnd(.4, 2.5); v = 0; }
   if (v) follow(k, v, dt, 8); k.c.g.position.x = k.p.x; k.c.g.position.z = k.p.z; k.c.g.rotation.y = k.a; anim(k.c, v, dt);
@@ -228,17 +241,29 @@ function grab() {
   if (S.mode !== 'play' || S.role !== 'teacher' || !target) return; const k = target, f = k.f; target = null; scene.remove(k.c.g); kids.splice(kids.indexOf(k), 1);
   if (k.bad) {
     S.combo = Math.min(S.combo + 1, 8); const pts = Math.round((80 + S.combo * 20) * S.C.k); S.score += pts; S.right++; sfx('pick'); stick('good', `Дұрыс! +${pts}`, `${WHY[k.why][0]}. ${WHY[k.why][1]}`, '✓', 1700); const n = kid(false, false, f); n.p = { ...k.p }; n.a = k.a;
-    const j = kids.findIndex(q => !q.bad && q !== n && (q.f !== f || dist(q.p, S.p) > 14)); if (j >= 0) { scene.remove(kids[j].c.g); kids.splice(j, 1); } kid(true, true, Math.random() < .65 ? f : 1 - f);
+    const j = kids.findIndex(q => !q.bad && q !== n && (q.f !== f || dist(q.p, S.p) > 14)); if (j >= 0) { scene.remove(kids[j].c.g); kids.splice(j, 1); } kid(true, true, R() < .65 ? f : 1 - f);
   } else { S.combo = 0; S.wrong++; const m = 60 + S.course * 40; S.score = Math.max(0, S.score - m); sfx('caught'); $('flash').animate([{ opacity: .6 }, { opacity: 0 }], 500); stick('bad', `Қате! −${m}`, 'Бұл студентте бәрі дұрыс: формада, қолы бос', '✕', 2000); kid(false, true, f); }
   hud();
 }
 function finish(won) {
+  log('end'); if (S.daily) return finishDaily(won);
   S.mode = 'over'; $('hud').hidden = true; clearAll(); ringM.visible = false; const st = S.role === 'student', lv = st ? S.done : S.right, key = 'best2_' + S.role, best = store.get(key, 0);
-  $('oT').textContent = !st ? 'Уақыт бітті' : won === true ? 'Аптаны бітірдің!' : 'Ойын бітті'; $('oS').textContent = st ? `${S.C.n} (${S.C.nick}): 5 күннен ${lv} күн` : `${S.C.n}. Дұрыс: ${S.right}, қате: ${S.wrong}`; $('oScore').textContent = S.score;
-  if (S.score > best) store.set(key, S.score); const mine = S.score > best && best > 0 ? 'Жеке рекорд! ' : ''; $('oRank').onclick = null; $('oRank').textContent = mine + 'Рейтингке жіберіліп жатыр…'; show('over');
+  $('oT').textContent = !st ? 'Уақыт бітті' : won === true ? 'Аптаны бітірдің!' : 'Ойын бітті'; $('oS').textContent = st ? `${S.C.n} (${S.C.nick}): 5 күннен ${lv} күн${won === true ? '' : '. ' + (S.far || '')}` : `${S.C.n}. Дұрыс: ${S.right}, қате: ${S.wrong}`; $('oScore').textContent = S.score;
+  if (S.score > best) store.set(key, S.score); const mine = S.score > best && best > 0 ? 'Жеке рекорд! ' : ''; $('oRank').onclick = null; $('oRank').textContent = mine + 'Рейтингке жіберіліп жатыр…'; $('again').hidden = false; $('again').textContent = 'Қайта ойнау'; show('over'); if (!touch) $('again').focus();
   const data = { p_role: S.role, p_group: me.g, p_name: me.n, p_score: S.score, p_level: Math.min(60, lv), p_ms: Math.round(S.t * 1000), p_course: S.course + 1 };
   const send = () => rpc('submit_score2', data).then(r => { $('oRank').textContent = `${mine}Бүгін ${r.today}-орын, барлық уақытта ${r.all}-орын`; }).catch(() => { $('oRank').textContent = 'Рейтингке қосылмады. Интернетті тексеріп, осы жерді бас.'; $('oRank').onclick = () => { $('oRank').onclick = null; $('oRank').textContent = 'Қайта жіберіліп жатыр…'; send(); }; });
   if (S.score > 0) send(); else $('oRank').textContent = 'Рейтингке түсу үшін кемінде бір ұпай жина.';
+}
+
+// жіберілмеген нәтиже телефонда сақталады; әрекет басталғанда-ақ есептеледі
+let sending = null;
+const flush = () => sending ||= (async () => { let res = null; await null; try { for (let q; (q = store.get('pend', [])[0]);) { try { res = await rpc('submit_daily', { p_day: q.day, p_device: dev, p_group: q.g, p_name: q.nm, p_score: q.score, p_ms: q.ms, p_stealth: q.stealth }); } catch (e) { if (!/bad (day|group|name|score)/.test(e.message)) throw e; res = null; } store.set('pend', store.get('pend', []).slice(1)); } return res; } finally { sending = null; } })();
+function endDaily() { const a = store.get('pend', []), q = a[a.length - 1]; if (q && S.score > 0) { Object.assign(q, { score: Math.min(1500, S.score), ms: Math.round(S.t * 1000), stealth: S.stealth }); store.set('pend', a); } }
+function finishDaily(won) {
+  endDaily(); S.mode = 'over'; $('hud').hidden = true; clearAll(); const left = Math.max(0, 3 - D.used); $('oT').textContent = won ? 'Қашып кеттің!' : 'Ұсталдың'; $('oS').textContent = `Күннің қашуы №${D.n}${won ? '' : '. ' + S.far}`; $('oScore').textContent = S.score;
+  $('again').hidden = !left; $('again').textContent = `Тағы көру (${left} әрекет қалды)`; show('over'); if (!touch && left) $('again').focus(); $('oRank').onclick = null; $('oRank').textContent = 'Рейтингке жіберіліп жатыр…';
+  const end = left ? '' : ' Ертең жаңа маршрут болады.';
+  const send = () => flush().then(q => { $('oRank').textContent = (!q ? 'Нәтиже қабылданбады.' : q.best ? `Бүгінгі үздігің ${q.best}: ${q.total} ойыншының ішінде ${q.pos}-орын.` : 'Әзірге ұпай жоқ: аялдамаға жетсең, рейтингке түсесің.') + end; }).catch(() => { $('oRank').textContent = 'Нәтиже жіберілмеді. Интернетті тексеріп, осы жерді бас.'; $('oRank').onclick = () => { $('oRank').onclick = null; $('oRank').textContent = 'Қайта жіберіліп жатыр…'; send(); }; }); send();
 }
 
 /* ---------- негізгі цикл ---------- */
@@ -299,7 +324,7 @@ const show = id => { ['menu', 'over', 'board', 'how'].forEach(s => $(s).hidden =
 // стикер: экран ортасындағы үлкен хабарлама
 let stT; function stick(kind, t, s, ic, ms = 1800) { const e = $('stick2'); clearTimeout(stT); e.className = kind; $('sI').textContent = ic; $('sT').textContent = t; $('sS').textContent = s; e.hidden = false; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; stT = setTimeout(() => e.hidden = true, ms); }
 const ST = ['Көрінді', 'Байқалды', 'Елес'];
-function hud() { const st = S.role === 'student', n = Math.max(0, S.lives); $('hLives').textContent = st ? '♥'.repeat(n) + '♡'.repeat(3 - n) + (S.passes ? ` +${S.passes}` : '') : `✓ ${S.right}`; $('hTime').textContent = `${Math.max(0, Math.ceil(S.left))} с`; $('hTime').classList.toggle('low', S.left <= 10); $('hScore').textContent = S.score + (st ? '' : S.combo > 1 ? ` ×${S.combo}` : ''); $('hSub').hidden = !st; if (st) { $('hDay').textContent = `${S.C.n} · ${DAYS[S.day]}`; $('hSt').textContent = ST[S.stealth]; $('hSt').className = 'chip st' + S.stealth; $('hFood').textContent = `Самса ${S.food}`; } }
+function hud() { const st = S.role === 'student', n = Math.max(0, S.lives); $('hLives').textContent = st ? '♥'.repeat(n) + '♡'.repeat((S.daily ? 1 : 3) - n) + (S.passes ? ` +${S.passes}` : '') : `✓ ${S.right}`; $('hTime').textContent = `${Math.max(0, Math.ceil(S.left))} с`; $('hTime').classList.toggle('low', S.left <= 10); $('hScore').textContent = S.score + (st ? '' : S.combo > 1 ? ` ×${S.combo}` : ''); $('hSub').hidden = !st; if (st) { $('hDay').textContent = S.daily ? `Күннің қашуы №${D.n}` : `${S.C.n} · ${DAYS[S.day]}`; $('hSt').textContent = ST[S.stealth]; $('hSt').className = 'chip st' + S.stealth; $('hFood').textContent = `Самса ${S.food}`; } }
 // жарықдиодты жүгірме жол, колледж кіреберісіндегідей
 class Led {
   constructor(id) { this.c = $(id); this.o = document.createElement('canvas'); this.x = 0; this.set(TICKER.join('   •   ')); }
@@ -320,29 +345,44 @@ const mk = 252 / 100, mx = x => (x + 60) * mk, mz = z => (z + 32) * mk + 10, map
 function minimap() { if ($('hud').hidden || !S.p) return; const f = floorOf(S.p), X = f * F2, g = $('map').getContext('2d'); g.drawImage(maps[f], 0, 0); const dot = (p, c, r) => { g.fillStyle = c; g.beginPath(); g.arc(mx(p.x - X), mz(p.z), r, 0, 7); g.fill(); }; if (S.role === 'student') { if (!f) dot(GOAL, '#12b5a0', 8); for (const q of eyes) if (q.f === f) dot(q.o, '#2f7dff', 4); for (const q of guards) if (q.f === f && (q.st === 'chase' || dist(q.p, S.p) < S.C.map)) dot(q.p, q.st === 'chase' ? '#e0301f' : '#e08a00', 6); } g.strokeStyle = '#fff'; g.lineWidth = 3; dot(S.p, '#1d4ed8', 7); g.stroke(); }
 
 /* рейтинг */
-async function rpc(f, b = {}) { const r = await fetch(API + f, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: AbortSignal.timeout?.(12000) }); if (!r.ok) throw Error(await r.text()); return r.json(); }
+async function rpc(f, b = {}) { const r = await fetch(API + f, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: AbortSignal.timeout?.(12000) }); if (!r.ok) throw Error(await r.text()); return r.status === 204 ? null : r.json(); }
+// ойынға қанша адам қайтып келетінін санау: тек кездейсоқ нөмір, аты-жөні жіберілмейді
+const uuid = () => crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16)), dev = store.get('dev', '') || uuid(); store.set('dev', dev);
+function log(ev) { if (location.hostname === 'localhost') return; const g = ev !== 'open'; rpc('log_event', { p_device: dev, p_ev: ev, p_mode: g ? S.daily ? 'daily' : S.role : '', p_course: g ? S.course + 1 : 0, p_level: g ? S.role === 'teacher' ? S.right : S.done : 0, p_score: g ? S.score : 0 }).catch(() => { }); }
 let bR = 'student', bT = 'today', back = 'menu', req = 0;
 async function board() {
-  $('bRole').querySelectorAll('button').forEach(b => { const on = b.dataset.r === bR; b.className = 'btn ' + (on ? 'go' : 'alt'); b.setAttribute('aria-pressed', on); }); $('bTabs').querySelector('[data-t=groups]').hidden = bR === 'teacher'; if (bR === 'teacher' && bT === 'groups') bT = 'today';
+  $('bRole').querySelectorAll('button').forEach(b => { const on = b.dataset.r === bR; b.className = 'btn ' + (on ? 'go' : 'alt'); b.setAttribute('aria-pressed', on); }); const th = bR === 'teacher'; $('bTabs').querySelectorAll('[data-t=daily],[data-t=league]').forEach(b => b.hidden = th); if (th && (bT === 'daily' || bT === 'league')) bT = 'today'; const lg = bT === 'league', dl = bT === 'daily'; $('bNote').textContent = lg ? 'Күннің қашуынан жиналады, дүйсенбіде бәрі нөлден басталады. Топтың ең үздік 5 ойыншысының ұпайы қосылып, 5-ке бөлінеді.' : dl ? 'Бүгін бәріне бірдей маршрут, әркімге 3 әрекет. Ең үздігі саналады.' : ''; $('bNote').hidden = !lg && !dl;
   $('bTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === bT)); const ul = $('bList'), id = ++req, note = t => { const e = document.createElement('li'); e.className = 'empty'; e.textContent = t; ul.replaceChildren(e); }; note('Жүктеліп жатыр…');
   try {
-    const rows = bT === 'groups' ? await rpc('group_leaderboard2') : await rpc('leaderboard2', { p_role: bR, p_period: bT }); if (id !== req) return; if (!rows.length) return note('Әзірге ешкім жоқ. Бірінші бол!');
-    ul.replaceChildren(...rows.map(r => { const li = document.createElement('li'), a = (t, c, p = li, n = 'span') => { const e = document.createElement(n); e.textContent = t; if (c) e.className = c; p.append(e); return e; }; a(r.pos, 'p'); const m = a(bT === 'groups' ? r.grp : r.name); a(bT === 'groups' ? `${r.players} ойыншы` : `${bR === 'teacher' ? '' : r.grp + ', '}${r.course}-курс`, '', m, 'small'); a(r.score, 's'); if (r.grp === me.g && (bT === 'groups' || r.name.toLowerCase() === me.n.toLowerCase())) li.className = 'me'; return li; }));
+    const rows = lg ? await rpc('group_league', { p_ago: 0 }) : dl ? await rpc('daily_board') : await rpc('leaderboard2', { p_role: bR, p_period: bT }); if (id !== req) return; if (lg && champ?.last) $('bNote').textContent = `Өткен аптаның жеңімпазы: ${gName(champ.grp)}. ` + $('bNote').textContent; if (!rows.length) return note('Әзірге ешкім жоқ. Бірінші бол!');
+    ul.replaceChildren(...rows.map(r => { const li = document.createElement('li'), a = (t, c, p = li, n = 'span') => { const e = document.createElement(n); e.textContent = t; if (c) e.className = c; p.append(e); return e; }; a(r.pos, 'p'); const m = a(lg ? gName(r.grp) : r.name); a(lg ? `${r.players} ойыншы` : dl ? gName(r.grp) + (r.stealth === 2 ? ', Елес' : '') : `${bR === 'teacher' ? '' : r.grp + ', '}${r.course}-курс`, '', m, 'small'); a(lg ? r.points : r.score, 's'); if (r.grp === me.g && (lg || r.name.toLowerCase() === me.n.toLowerCase())) li.className = 'me'; return li; }));
   } catch { if (id === req) note('Рейтинг ашылмады. Интернетті тексеріп, қайта көр.'); }
 }
-const openBoard = from => { back = from; bR = role; show('board'); board(); };
+const gName = g => g === 'МҰҒАЛІМ' ? 'Мұғалімдер' : g;
+const openBoard = (from, t) => { back = from; bR = t ? 'student' : role; if (t) bT = t; show('board'); board(); };
 $('bRole').onclick = e => { if (e.target.dataset.r) { bR = e.target.dataset.r; board(); } }; $('bTabs').onclick = e => { if (e.target.dataset.t) { bT = e.target.dataset.t; board(); } };
-$('openBoard').onclick = () => openBoard('menu'); $('oBoard').onclick = () => openBoard('over'); $('bClose').onclick = () => show(back);
+$('openBoard').onclick = () => openBoard('menu'); $('oBoard').onclick = () => openBoard('over', S.daily ? 'daily' : ''); $('bClose').onclick = () => show(back);
 
 /* мәзір */
 const me = { g: store.get('g', ''), n: store.get('n', '') }; $('grp').value = me.g === 'МҰҒАЛІМ' ? '' : me.g; $('nm').value = me.n;
 function setRole(r) { role = r; store.set('role', r); document.querySelectorAll('.role').forEach(b => b.setAttribute('aria-checked', b.dataset.role === r)); $('lg').hidden = r === 'teacher'; document.querySelector('.fields').style.gridTemplateColumns = r === 'teacher' ? '1fr' : ''; $('err').hidden = true; }
 document.querySelectorAll('.role').forEach(b => b.onclick = () => setRole(b.dataset.role)); setRole(role);
-$('form').onsubmit = e => {
-  e.preventDefault(); let g = $('grp').value.toUpperCase().replace(/\s+/g, '').replace(/^(\d)([A-Z])-?(\d)$/, '$1$2-$3'); const n = $('nm').value.trim().replace(/\s+/g, ' '), bad = t => { $('err').textContent = t; $('err').hidden = false; };
+function enter() {
+  let g = $('grp').value.toUpperCase().replace(/\s+/g, '').replace(/^(\d)([A-Z])-?(\d)$/, '$1$2-$3'); const n = $('nm').value.trim().replace(/\s+/g, ' '), bad = t => { $('err').textContent = t; $('err').hidden = false; return false; };
   if (role === 'student' && !/^[\p{L}\d-]{2,10}$/u.test(g)) return bad('Тобыңды жаз, мысалы: 2D-2'); if (!/^\p{L}[\p{L} .'-]{1,19}$/u.test(n)) return bad('Атыңды әріппен жаз, кемінде 2 әріп');
-  $('err').hidden = true; if (role === 'student') store.set('g', g); store.set('n', n); me.g = role === 'student' ? g : 'МҰҒАЛІМ'; me.n = n; document.activeElement?.blur(); if (!seenHow[role]) openHow(start); else start();
-};
+  $('err').hidden = true; if (role === 'student') store.set('g', g); store.set('n', n); me.g = role === 'student' ? g : 'МҰҒАЛІМ'; me.n = n; document.activeElement?.blur(); return true;
+}
+$('form').onsubmit = e => { e.preventDefault(); if (enter()) seenHow[role] ? start() : openHow(() => start()); };
+const dayN = d => Math.round((Date.parse(d) - Date.parse('2026-12-30')) / 864e5);
+async function daily() {
+  if ($('daily').disabled) return; $('daily').disabled = true;
+  try {
+    await flush(); const q = await rpc('daily_state', { p_group: me.g, p_name: me.n }); D = { day: q.day, n: dayN(q.day), used: q.used };
+    if (D.used >= 3) { openBoard('menu', 'daily'); $('bNote').textContent = 'Бүгінгі 3 әрекетің бітті. Ертең жаңа маршрут болады.'; return; }
+    seenHow.student ? start(true) : openHow(() => start(true), 'student');
+  } catch { if ($('menu').hidden) menu(); $('err').textContent = 'Күннің қашуы ашылмады. Интернетті тексеріп, қайта көр.'; $('err').hidden = false; } finally { $('daily').disabled = false; }
+}
+$('daily').onclick = () => { if (enter()) daily(); };
 document.querySelectorAll('[data-course]').forEach(b => b.onclick = () => setCourse(+b.dataset.course));
 function setCourse(c) { course = c; store.set('course', c); document.querySelectorAll('[data-course]').forEach(b => b.setAttribute('aria-checked', +b.dataset.course === c)); } setCourse(course);
 
@@ -370,14 +410,14 @@ function makeShots() {
     ],
   }; size();
 }
-function openHow(next) {
-  if (!shots) makeShots(); howNext = next; seenHow[role] = true; const st = role === 'student'; $('hT').textContent = st ? 'Қалай қашасың?' : 'Кімді тоқтатасың?';
-  $('hCards').replaceChildren(...shots[role].map(([k, t, c]) => { const f = document.createElement('figure'), q = document.createElement('figcaption'), b = document.createElement('b'); f.className = k; b.textContent = k === 'ok' ? '✓' : '✕'; q.textContent = t; f.append(c, b, q); return f; }));
+function openHow(next, r = role) {
+  if (!shots) makeShots(); howNext = next; seenHow[r] = true; const st = r === 'student'; $('hT').textContent = st ? 'Қалай қашасың?' : 'Кімді тоқтатасың?';
+  $('hCards').replaceChildren(...shots[r].map(([k, t, c]) => { const f = document.createElement('figure'), q = document.createElement('figcaption'), b = document.createElement('b'); f.className = k; b.textContent = k === 'ok' ? '✓' : '✕'; q.textContent = t; f.append(c, b, q); return f; }));
   $('hNote').textContent = st ? 'Апта 5 күн, әр күні басқа жерден шығасың. Сыртқа екі есік бар, аумақтан тек КПП арқылы шығасың. 2 және 3-курста дәлізде камера бар: көк жарығына түспе. Ешкімге көрінбесең, «Елес» бонусын аласың.' : 'Дұрыс тоқтатсаң, ұпай өседі. Жазықсыз студентті тоқтатсаң, ұпай кемиді. Екі қабатты да тексер.'; $('hGo').textContent = next ? 'Түсіндім, бастау' : 'Түсіндім'; show('how');
 }
 $('hGo').onclick = () => { if (howNext) howNext(); else show('menu'); }; $('openHow').onclick = () => openHow(null);
-$('again').onclick = start; const menu = () => { clearAll(); $('dayCard').hidden = $('stick2').hidden = $('kpp').hidden = true; hero.g.visible = boss.g.visible = false; ringM.visible = beam.visible = arrow.visible = false; S = { mode: 'menu', t: 0 }; $('hud').hidden = true; show('menu'); }; $('toMenu').onclick = $('quit').onclick = menu;
-$('share').onclick = async () => { const d = { title: 'Байқатпа! JIHC ойыны', text: `JIHC-те ${S.score} ұпай жинадым. Сен ше?`, url: location.href.split('?')[0] }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.text + ' ' + d.url); $('share').textContent = 'Сілтеме көшірілді'; } } catch { } };
+$('again').onclick = () => S.daily ? daily() : start(); const menu = () => { if (S.mode !== 'over' && S.mode !== 'menu') { log('end'); if (S.daily) { endDaily(); flush().catch(() => { }); } } clearAll(); $('dayCard').hidden = $('stick2').hidden = $('kpp').hidden = true; hero.g.visible = boss.g.visible = false; ringM.visible = beam.visible = arrow.visible = false; S = { mode: 'menu', t: 0 }; $('hud').hidden = true; show('menu'); }; $('toMenu').onclick = $('quit').onclick = menu;
+$('share').onclick = async () => { const d = { title: 'Байқатпа! JIHC ойыны', text: S.daily ? `Байқатпа! Күннің қашуы №${D.n}\n${S.score ? `${'⭐'.repeat(1 + S.stealth)} ${S.score} ұпай, ${D.used}-әрекет` : `Ұсталдым. ${S.far}`}\nСен өте аласың ба?` : `JIHC-те ${S.score} ұпай жинадым. Сен ше?`, url: location.href.split('?')[0] }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.text + ' ' + d.url); $('share').textContent = 'Сілтеме көшірілді'; } } catch { } };
 
 /* басқару */
 function homeStick() { $('stick').style.left = '86px'; $('stick').style.top = innerHeight - 96 + 'px'; }
@@ -396,6 +436,11 @@ function sfx(n) { if (muted || !ac) return; const p = { alert: [[620, 0, .1, 'sq
 const mute = () => { $('snd').textContent = muted ? '♪̸' : '♪'; $('snd').style.opacity = muted ? .55 : 1; $('snd').setAttribute('aria-pressed', !muted); }; mute(); $('snd').onclick = () => { muted = !muted; store.set('mute', muted); mute(); };
 
 addEventListener('resize', size); size(); beam.visible = arrow.visible = false; path({ x: 0, z: 0 }, GOAL); hero.g.visible = false;
+// өткен аптаның жеңімпазы (болмаса осы аптаның көшбасшысы) холл мен мәзірдегі таблода тұрады
+let champ = null;
+(async () => { let q = await rpc('group_league', { p_ago: 1 }), l = true; if (!q.length) { q = await rpc('group_league', { p_ago: 0 }); l = false; } if (!q.length) return; champ = { grp: q[0].grp, last: l }; const t = `${l ? 'Апта жеңімпазы' : 'Апта көшбасшысы'}: ${gName(q[0].grp)}`; TICKER.unshift(t); await document.fonts?.ready; led1.set(TICKER.join('   •   ')); hallSign(t); })().catch(() => { });
+function hallSign(t) { const l = label(t, { w: 6, bg: '#ffc21a', color: '#1c1c1c', size: 90 }); l.rotation.x = -.75; l.position.set(12, 2.4, 9.2); scene.add(l); }
+log('open'); if (store.get('pend', []).length) flush().catch(() => { });
 document.fonts?.ready.then(() => led1.set(TICKER.join('   •   ')));
-if (location.hostname === 'localhost') window.T = { get S() { return S; }, get guards() { return guards; }, get kids() { return kids; }, get items() { return items; }, get target() { return target; }, get eyes() { return eyes; }, cams, bushes, walls, step, path, inp, blocked, PATROL, NODES, SPOTS, SPOTS2, starts, stairs, doors, KPP, GOAL, F2, dist, day, floorOf, escaped, ray, halt() { stop = true; }, draw(n = 1) { for (let i = 0; i < n; i++) camera(.05, last += 50); ren.render(scene, cam); leds(last += 40); minimap(); }, hud };
+if (location.hostname === 'localhost') window.T = { get S() { return S; }, get D() { return D; }, get guards() { return guards; }, get kids() { return kids; }, get items() { return items; }, get target() { return target; }, get eyes() { return eyes; }, cams, bushes, walls, step, path, inp, blocked, PATROL, NODES, SPOTS, SPOTS2, starts, stairs, doors, KPP, GOAL, F2, dist, day, daily, hallSign, floorOf, escaped, ray, halt() { stop = true; }, draw(n = 1) { for (let i = 0; i < n; i++) camera(.05, last += 50); ren.render(scene, cam); leds(last += 40); minimap(); }, hud };
 requestAnimationFrame(frame);

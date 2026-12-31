@@ -41,8 +41,9 @@ input:focus{border-color:var(--teal);outline:0}
 .go{background:var(--teal);color:#fff;box-shadow:0 4px 0 var(--teal-d)}
 .go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--teal-d)}
 .alt{background:#efe3ca}
+.sun{background:var(--sun);color:var(--ink);line-height:1.15;padding:7px 16px}.sun small{display:block;font-weight:600;font-size:13px}.sun:disabled{opacity:.6}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .tabs button{min-height:44px;border-radius:8px;background:#efe3ca;font-weight:600;font-size:14px;padding:4px}
 .tabs button[aria-pressed=true]{background:var(--teal);color:#fff}
 .list{margin:0;padding:0;list-style:none;min-height:150px}
@@ -141,6 +142,7 @@ input:focus{border-color:var(--teal);outline:0}
       </div>
       <p class="err" id="err" role="alert" hidden></p>
       <button class="btn go" type="submit">Ойнау</button>
+      <button class="btn sun" type="button" id="daily">Күннің қашуы<small>Бәріне бір маршрут, 3 әрекет</small></button>
       <div class="row"><button class="btn alt" type="button" id="openBoard">Рейтинг</button><button class="btn alt" type="button" id="openHow">Ереже</button></div>
       <p class="note">Атың мен тобың ашық рейтингте көрінеді. Бета нұсқа.</p>
     </div>
@@ -174,12 +176,13 @@ input:focus{border-color:var(--teal);outline:0}
     <div class="sign"><h1 style="font-size:26px">Рейтинг</h1></div>
     <div class="body">
       <div class="row" id="bRole"><button class="btn alt" data-r="student">Студенттер</button><button class="btn alt" data-r="teacher">Мұғалімдер</button></div>
-      <div class="tabs" id="bTabs"><button data-t="today">Бүгін</button><button data-t="all">Барлық уақыт</button><button data-t="groups">Топтар</button></div>
+      <div class="tabs" id="bTabs"><button data-t="today">Бүгін</button><button data-t="all">Барлық уақыт</button><button data-t="daily">Күннің қашуы</button><button data-t="league">Топтар лигасы</button></div>
+      <p class="note" id="bNote" hidden></p>
       <ol class="list" id="bList"></ol>
       <button class="btn go" id="bClose">Жабу</button>
     </div>
   </div>
 </div>
-<script type="module" src="game.js?v=5"></script>
+<script type="module" src="game.js?v=6"></script>
 </body>
 </html>
